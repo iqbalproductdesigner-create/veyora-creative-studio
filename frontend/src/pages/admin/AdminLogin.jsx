@@ -1,74 +1,188 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, User } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
-  const [username, setUsername] = useState('');
+  const { login } = useAuth();
+
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Kamu bisa ganti username & password rahasia kamu di sini
-    if (username === 'admin' && password === 'veyora123') {
-      localStorage.setItem('admin_token', 'veyora-secret-token-active');
-      navigate('/admin/dashboard');
-    } else {
-      setError('Username atau Password salah!');
+
+    setError('');
+    setLoading(true);
+
+    try {
+      const result = await login(email.trim(), password);
+
+      if (result.ok) {
+        navigate('/admin', { replace: true });
+      } else {
+        setError(result.error || 'Email atau password salah.');
+      }
+    } catch (err) {
+      console.error('Login error:', err);
+      setError('Terjadi kesalahan saat login. Silakan coba lagi.');
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#080D10] flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#121417] border border-[#23262B] rounded-2xl p-8 space-y-6">
-        <div className="text-center space-y-2">
-          <span className="font-head font-bold text-2xl tracking-[0.18em] text-white">VEYORA</span>
-          <p className="text-xs text-[#A3AAB4]">Masuk ke Panel Khusus Admin</p>
+    <div
+      style={{
+        minHeight: '100vh',
+        backgroundColor: '#080D10',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '20px',
+        fontFamily: 'sans-serif',
+      }}
+    >
+      <div
+        style={{
+          width: '100%',
+          maxWidth: '380px',
+          backgroundColor: '#121417',
+          border: '1px solid #23262B',
+          borderRadius: '16px',
+          padding: '32px',
+        }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+          <h2
+            style={{
+              color: '#FFF',
+              letterSpacing: '2px',
+              margin: '0 0 4px 0',
+            }}
+          >
+            VEYORA
+          </h2>
+
+          <p
+            style={{
+              color: '#A3AAB4',
+              fontSize: '12px',
+              margin: 0,
+            }}
+          >
+            Login Khusus Admin Panel
+          </p>
         </div>
 
         {error && (
-          <div className="p-3 bg-red-950/40 border border-red-800/40 text-red-300 text-xs rounded-xl text-center">
+          <div
+            style={{
+              padding: '10px',
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
+              color: '#FCA5A5',
+              fontSize: '12px',
+              borderRadius: '8px',
+              textAlign: 'center',
+              marginBottom: '16px',
+            }}
+          >
             {error}
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-4 text-xs">
+        <form
+          onSubmit={handleLogin}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+          }}
+        >
           <div>
-            <label className="block text-[#A3AAB4] mb-1">Username Admin</label>
-            <div className="relative">
-              <User className="w-4 h-4 text-[#A3AAB4] absolute left-3 top-3.5" />
-              <input
-                type="text"
-                required
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full bg-[#080D10] border border-[#23262B] focus:border-[#5C6773] rounded-xl py-3 pl-10 pr-3 text-white outline-none"
-                placeholder="Masukkan username"
-              />
-            </div>
+            <label
+              style={{
+                display: 'block',
+                color: '#A3AAB4',
+                fontSize: '12px',
+                marginBottom: '6px',
+              }}
+            >
+              Email Admin
+            </label>
+
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              style={{
+                width: '100%',
+                backgroundColor: '#080D10',
+                border: '1px solid #23262B',
+                color: '#FFF',
+                padding: '12px',
+                borderRadius: '8px',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
+              placeholder="admin@veyora.studio"
+            />
           </div>
 
           <div>
-            <label className="block text-[#A3AAB4] mb-1">Password</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-[#A3AAB4] absolute left-3 top-3.5" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-[#080D10] border border-[#23262B] focus:border-[#5C6773] rounded-xl py-3 pl-10 pr-3 text-white outline-none"
-                placeholder="••••••••"
-              />
-            </div>
+            <label
+              style={{
+                display: 'block',
+                color: '#A3AAB4',
+                fontSize: '12px',
+                marginBottom: '6px',
+              }}
+            >
+              Password
+            </label>
+
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              style={{
+                width: '100%',
+                backgroundColor: '#080D10',
+                border: '1px solid #23262B',
+                color: '#FFF',
+                padding: '12px',
+                borderRadius: '8px',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
+              placeholder="••••••••"
+            />
           </div>
 
           <button
             type="submit"
-            className="w-full bg-[#5C6773] hover:bg-[#D9DEE6] hover:text-black text-white font-semibold py-3 rounded-xl transition-all shadow-lg text-xs mt-2"
+            disabled={loading}
+            style={{
+              width: '100%',
+              backgroundColor: loading ? '#3F4851' : '#5C6773',
+              color: '#FFF',
+              fontWeight: 'bold',
+              padding: '12px',
+              borderRadius: '8px',
+              border: 'none',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              marginTop: '8px',
+              fontSize: '13px',
+            }}
           >
-            Masuk Sekarang
+            {loading ? 'Memproses Login...' : 'Masuk Sekarang'}
           </button>
         </form>
       </div>
