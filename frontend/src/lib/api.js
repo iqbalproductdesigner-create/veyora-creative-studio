@@ -87,7 +87,7 @@ export async function setPasswordFromAuthLink(password) {
   requireConfig();
   const params = new URLSearchParams(window.location.hash.slice(1));
   const token = params.get("access_token");
-  if (!token || !["invite", "recovery"].includes(params.get("type"))) {
+  if (!token || !["invite", "recovery", "signup"].includes(params.get("type"))) {
     throw new Error("Tautan aktivasi tidak valid atau sudah kedaluwarsa. Minta undangan baru.");
   }
   await authApi.put("/user", { password }, {

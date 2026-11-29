@@ -43,7 +43,7 @@ function AuthLinkRedirect() {
   const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
-    if (["invite", "recovery"].includes(new URLSearchParams(location.hash.slice(1)).get("type")) && location.pathname !== "/admin/set-password") {
+    if (["invite", "recovery", "signup"].includes(new URLSearchParams(location.hash.slice(1)).get("type")) && location.pathname !== "/admin/set-password") {
       navigate(`/admin/set-password${location.search}${location.hash}`, { replace: true });
     }
   }, [location, navigate]);
