@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 export default function AdminLogin() {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const [notice] = useState(() => window.history.state?.usr?.message || '');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -75,6 +76,8 @@ export default function AdminLogin() {
           >
             Login Khusus Admin Panel
           </p>
+
+          {notice && <p role="status" style={{ color: '#A7F3D0', fontSize: '12px', margin: '12px 0 0' }}>{notice}</p>}
         </div>
 
         {error && (

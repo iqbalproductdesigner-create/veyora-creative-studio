@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { Toaster } from "./components/ui/sonner";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -9,6 +10,7 @@ import Home from "./pages/Home";
 import ServiceDetail from "./pages/ServiceDetail";
 import PortfolioDetail from "./pages/PortfolioDetail";
 import AdminLogin from "./pages/admin/AdminLogin";
+import AdminSetPassword from "./pages/admin/AdminSetPassword";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import "@/App.css";
 
@@ -37,15 +39,28 @@ function PublicSite() {
   );
 }
 
+function AuthLinkRedirect() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (["invite", "recovery"].includes(new URLSearchParams(location.hash.slice(1)).get("type")) && location.pathname !== "/admin/set-password") {
+      navigate(`/admin/set-password${location.search}${location.hash}`, { replace: true });
+    }
+  }, [location, navigate]);
+  return null;
+}
+
 function App() {
   return (
     <HelmetProvider>
       <AuthProvider>
         <ContentProvider>
           <BrowserRouter>
+            <AuthLinkRedirect />
             <Analytics />
             <Routes>
               <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin/set-password" element={<AdminSetPassword />} />
               <Route
                 path="/admin"
                 element={

@@ -83,6 +83,19 @@ export async function signInWithPassword(email, password) {
   return saveSession(data);
 }
 
+export async function setPasswordFromAuthLink(password) {
+  requireConfig();
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const token = params.get("access_token");
+  if (!token || !["invite", "recovery"].includes(params.get("type"))) {
+    throw new Error("Tautan aktivasi tidak valid atau sudah kedaluwarsa. Minta undangan baru.");
+  }
+  await authApi.put("/user", { password }, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+  });
+  window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+}
+
 export async function restoreAuthUser() {
   requireConfig();
   if (!readSession()) return null;
