@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import api from "../lib/api";
+import React, { createContext, useContext, useState, useEffect } from 'react'
+import api from '../lib/api'
 
-const ContentContext = createContext(null);
+const ContentContext = createContext(null)
 
 export function ContentProvider({ children }) {
   const [data, setData] = useState({
@@ -12,32 +12,25 @@ export function ContentProvider({ children }) {
     faqs: [],
     categories: [],
     loading: true,
-  });
+  })
+
+  const refreshContent = async () => {
+    const paths = ['homepage', 'settings', 'services', 'portfolio', 'faqs', 'categories']
+    const results = await Promise.allSettled(paths.map((path) => api.get(`/${path}`)))
+    setData((current) => {
+      const next = { ...current, loading: false }
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') next[paths[index]] = result.value.data
+      })
+      return next
+    })
+  }
 
   useEffect(() => {
-    Promise.all([
-      api.get("/homepage"),
-      api.get("/settings"),
-      api.get("/services"),
-      api.get("/portfolio"),
-      api.get("/faqs"),
-      api.get("/categories"),
-    ])
-      .then(([hp, st, sv, pf, fq, cat]) => {
-        setData({
-          homepage: hp.data,
-          settings: st.data,
-          services: sv.data,
-          portfolio: pf.data,
-          faqs: fq.data,
-          categories: cat.data,
-          loading: false,
-        });
-      })
-      .catch(() => setData((d) => ({ ...d, loading: false })));
-  }, []);
+    refreshContent()
+  }, [])
 
-  return <ContentContext.Provider value={data}>{children}</ContentContext.Provider>;
+  return <ContentContext.Provider value={{ ...data, content: data.homepage, refreshContent }}>{children}</ContentContext.Provider>
 }
 
-export const useContent = () => useContext(ContentContext);
+export const useContent = () => useContext(ContentContext)

@@ -34,16 +34,7 @@ export default function Portfolio() {
         res = await api.get('/portfolios');
       }
 
-      if (res.data && Array.isArray(res.data) && res.data.length > 0) {
-        setPortfolios(res.data);
-        return;
-      }
-
-      const raw = await fetch('http://localhost:8000/api/portfolio');
-      if (raw.ok) {
-        const rawData = await raw.json();
-        setPortfolios(rawData);
-      }
+      setPortfolios(Array.isArray(res.data) ? res.data : []);
     } catch (err) {
       console.error('Failed to fetch portfolio:', err);
     } finally {
