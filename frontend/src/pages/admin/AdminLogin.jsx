@@ -1,21 +1,26 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, User } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
-  const [username, setUsername] = useState('');
+  const { login } = useAuth();
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    // Kamu bisa ganti username & password rahasia kamu di sini
-    if (username === 'admin' && password === 'veyora123') {
-      localStorage.setItem('admin_token', 'veyora-secret-token-active');
-      navigate('/admin/dashboard');
+    setError('');
+    setLoading(true);
+    const result = await login(email, password);
+    setLoading(false);
+    if (result.ok) {
+      navigate('/admin');
     } else {
-      setError('Username atau Password salah!');
+      setError(result.error);
     }
   };
 
@@ -35,16 +40,16 @@ export default function AdminLogin() {
 
         <form onSubmit={handleLogin} className="space-y-4 text-xs">
           <div>
-            <label className="block text-[#A3AAB4] mb-1">Username Admin</label>
+            <label className="block text-[#A3AAB4] mb-1">Email Admin</label>
             <div className="relative">
               <User className="w-4 h-4 text-[#A3AAB4] absolute left-3 top-3.5" />
               <input
-                type="text"
+                type="email"
                 required
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-[#080D10] border border-[#23262B] focus:border-[#5C6773] rounded-xl py-3 pl-10 pr-3 text-white outline-none"
-                placeholder="Masukkan username"
+                placeholder="admin@veyora.studio"
               />
             </div>
           </div>
@@ -66,9 +71,10 @@ export default function AdminLogin() {
 
           <button
             type="submit"
+            disabled={loading}
             className="w-full bg-[#5C6773] hover:bg-[#D9DEE6] hover:text-black text-white font-semibold py-3 rounded-xl transition-all shadow-lg text-xs mt-2"
           >
-            Masuk Sekarang
+            {loading ? 'Memeriksa…' : 'Masuk Sekarang'}
           </button>
         </form>
       </div>
