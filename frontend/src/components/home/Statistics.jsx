@@ -7,7 +7,7 @@ export default function Statistics() {
   const stats = homepage?.statistics || [];
 
   return (
-    <section data-testid="statistics-section" className="border-y border-[#23262B]">
+    <div data-testid="statistics-section" className="mt-16 border-y border-[#1D292E]">
       <motion.div
         variants={stagger}
         initial="hidden"
@@ -16,12 +16,12 @@ export default function Statistics() {
         className="veyora-container py-16 md:py-20 grid grid-cols-2 lg:grid-cols-4 gap-10"
       >
         {stats.map((s, i) => (
-          <motion.div key={i} variants={fadeUp} custom={i} className="text-center lg:text-left">
-            <p className="font-editorial text-5xl md:text-6xl text-white leading-none">{s.value}</p>
-            <p className="font-body text-sm text-[#A3AAB4] mt-3 uppercase tracking-wider">{s.label}</p>
+          <motion.div key={i} variants={fadeUp} custom={i} className="text-left">
+            <p className="font-editorial text-5xl md:text-6xl text-[#C8F53D] leading-none">{s.value}</p>
+            <p className="font-body text-xs md:text-sm text-[#AAB5B8] mt-3 uppercase tracking-wider">{s.label}</p>
           </motion.div>
         ))}
       </motion.div>
-    </section>
+    </div>
   );
 }

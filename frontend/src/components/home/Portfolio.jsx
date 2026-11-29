@@ -1,317 +1,53 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Eye, ArrowUpRight, X, ChevronLeft, ChevronRight } from 'lucide-react';
-import api from '../../lib/api';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { useContent } from '../../context/ContentContext';
+import PortfolioDrawer from '../site/PortfolioDrawer';
 
 export default function Portfolio() {
-  const navigate = useNavigate();
-  const [portfolios, setPortfolios] = useState([]);
-  const [loading, setLoading] = useState(true);
-  
-  const [activeSlide, setActiveSlide] = useState(0);
-  const sliderRef = useRef(null);
-
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-  const fallbackImages = [
-    'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=800&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=800&auto=format&fit=crop'
-  ];
-
-  useEffect(() => {
-    fetchPortfolios();
-  }, []);
-
-  const fetchPortfolios = async () => {
-    setLoading(true);
-    try {
-      let res;
-      try {
-        res = await api.get('/portfolio');
-      } catch (e) {
-        res = await api.get('/portfolios');
-      }
-
-      setPortfolios(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      console.error('Failed to fetch portfolio:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleNextSlide = () => {
-    if (sliderRef.current) {
-      const cardWidth = sliderRef.current.offsetWidth;
-      sliderRef.current.scrollBy({ left: cardWidth, behavior: 'smooth' });
-    }
-  };
-
-  const handlePrevSlide = () => {
-    if (sliderRef.current) {
-      const cardWidth = sliderRef.current.offsetWidth;
-      sliderRef.current.scrollBy({ left: -cardWidth, behavior: 'smooth' });
-    }
-  };
-
-  const handleScroll = () => {
-    if (sliderRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
-      const totalSlides = portfolios.length;
-      const index = Math.round((scrollLeft / (scrollWidth - clientWidth)) * (totalSlides - 1));
-      setActiveSlide(isNaN(index) ? 0 : index);
-    }
-  };
-
-  const openDrawer = (item) => {
-    setSelectedItem(item);
-    setCurrentImageIndex(0);
-    document.body.style.overflow = 'hidden';
-  };
-
-  const closeDrawer = () => {
-    setSelectedItem(null);
-    document.body.style.overflow = 'unset';
-  };
-
-  const getItemImages = (item) => {
-    if (!item) return fallbackImages;
-    let imgs = [];
-    if (Array.isArray(item.images) && item.images.length > 0) {
-      imgs = item.images;
-    } else {
-      const cover = item.cover_image || item.image || item.thumbnail;
-      if (cover) imgs.push(cover);
-    }
-    return imgs.length > 0 ? imgs : fallbackImages;
-  };
-
-  const handlePesanProyek = () => {
-    if (!selectedItem) return;
-    let targetServiceSlug = selectedItem.related_service;
-    if (Array.isArray(selectedItem.related_services) && selectedItem.related_services.length > 0) {
-      targetServiceSlug = selectedItem.related_services[0];
-    }
-    closeDrawer();
-    if (targetServiceSlug) {
-      navigate(`/services/${targetServiceSlug}`);
-    } else {
-      const cat = (selectedItem.category || '').toLowerCase();
-      if (cat.includes('packaging')) navigate('/services/packaging-design');
-      else if (cat.includes('logo')) navigate('/services/logo-design');
-      else if (cat.includes('sticker')) navigate('/services/sticker-label-design');
-      else if (cat.includes('landing') || cat.includes('website')) navigate('/services/landing-page-design');
-      else if (cat.includes('marketplace')) navigate('/services/marketplace-design');
-      else navigate('/#services');
-    }
-  };
+  const { portfolio = [], loading } = useContent();
+  const [category, setCategory] = useState('Semua');
+  const [selected, setSelected] = useState(null);
+  const categories = useMemo(() => ['Semua', ...new Set(portfolio.map((item) => item.category).filter(Boolean))], [portfolio]);
+  const visible = category === 'Semua' ? portfolio : portfolio.filter((item) => item.category === category);
 
   return (
-    <section id="portfolio" className="py-24 bg-[#080D10] text-white relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-          <div className="space-y-4 max-w-2xl">
-            <span className="inline-block text-xs font-semibold tracking-wider text-[#D9DEE6] border border-[#23262B] px-3 py-1 rounded-full bg-[#121417] uppercase">
-              PORTOFOLIO & HASIL KARYA
-            </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
-              Project yang Pernah Kami Bantu
-            </h2>
-            <p className="text-[#A3AAB4] text-sm sm:text-base leading-relaxed">
-              Dari desain kebutuhan dasar bisnis hingga website yang siap menaikkan kelas usaha kamu.
-            </p>
+    <section id="portfolio" className="section-pad bg-[#080D10] text-white">
+      <div className="veyora-container">
+        <div className="mb-10 flex flex-col gap-5 md:mb-14 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <span className="eyebrow">Portofolio & hasil karya</span>
+            <h2 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-[-.04em] md:text-6xl">Karya yang bicara<br /><span className="font-editorial font-normal italic text-[#C8F53D]">untuk brand.</span></h2>
+            <p className="mt-5 max-w-xl text-sm leading-6 text-[#AAB5B8] md:text-base">Lihat bagaimana ide visual diterapkan untuk kebutuhan bisnis yang berbeda.</p>
           </div>
-
-          {!loading && portfolios.length > 0 && (
-            <div className="flex items-center gap-3">
-              <button
-                onClick={handlePrevSlide}
-                className="p-3 rounded-full bg-[#121417] border border-[#23262B] hover:border-[#5C6773] hover:bg-[#5C6773] hover:text-white transition-all duration-300 text-white shadow-lg"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                onClick={handleNextSlide}
-                className="p-3 rounded-full bg-[#121417] border border-[#23262B] hover:border-[#5C6773] hover:bg-[#5C6773] hover:text-white transition-all duration-300 text-white shadow-lg"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          )}
+          {portfolio.length > 0 && <span className="font-editorial text-5xl text-[#56646A]">{String(portfolio.length).padStart(2, '0')} <span className="font-body text-xs uppercase tracking-[.18em] text-[#8A979E]">proyek</span></span>}
         </div>
 
-        {loading ? (
-          <div className="text-center py-16 text-[#A3AAB4]">Memuat karya dari database...</div>
-        ) : portfolios.length === 0 ? (
-          <div className="text-center py-16 text-[#A3AAB4]">Belum ada data karya di database.</div>
+        {portfolio.length > 0 && <div className="mb-8 flex gap-2 overflow-x-auto pb-2" aria-label="Filter kategori portofolio">
+          {categories.map((item) => <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} className={`min-h-10 shrink-0 rounded-full border px-4 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8F53D] ${category === item ? 'border-[#C8F53D] bg-[#C8F53D] text-[#080D10]' : 'border-[#29383E] text-[#AAB5B8] hover:border-[#8A979E] hover:text-white'}`}>{item}</button>)}
+        </div>}
+
+        {loading ? <p className="py-12 text-sm text-[#8A979E]">Memuat karya…</p> : visible.length === 0 ? (
+          <p className="rounded-2xl border border-[#1D292E] px-6 py-10 text-sm text-[#8A979E]">Belum ada karya untuk ditampilkan.</p>
         ) : (
-          <div className="space-y-8">
-            <div
-              ref={sliderRef}
-              onScroll={handleScroll}
-              className="flex gap-6 overflow-x-auto scrollbar-none snap-x snap-mandatory scroll-smooth pb-4"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
-              {portfolios.map((item, idx) => {
-                const images = getItemImages(item);
-                const coverImg = images[0];
-
-                return (
-                  <div
-                    key={item.id || item._id || idx}
-                    onClick={() => openDrawer(item)}
-                    className="min-w-[300px] sm:min-w-[380px] lg:min-w-[420px] snap-start group relative rounded-2xl bg-[#121417] border border-[#23262B] overflow-hidden hover:border-[#5C6773] transition-all duration-300 flex flex-col justify-between cursor-pointer"
-                  >
-                    <div className="aspect-[4/3] overflow-hidden relative bg-black/40">
-                      <img
-                        src={coverImg}
-                        alt={item.project_name || item.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        onError={(e) => { e.target.src = fallbackImages[idx % fallbackImages.length]; }}
-                      />
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                        <span className="inline-flex items-center gap-2 bg-[#FFFFFF] text-black px-4 py-2 rounded-full font-medium text-xs shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                          <Eye className="w-4 h-4" /> Lihat Detail
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                      <div className="space-y-2">
-                        <span className="inline-block text-[10px] font-semibold tracking-wider text-[#D9DEE6] bg-[#1F2329] border border-[#23262B] px-2.5 py-1 rounded-md">
-                          {item.category || 'Branding & Graphics'}
-                        </span>
-                        <h3 className="text-xl font-bold text-white group-hover:text-[#D9DEE6] transition-colors line-clamp-1">
-                          {item.project_name || item.title || 'Proyek Veyora'}
-                        </h3>
-                        <p className="text-xs text-[#A3AAB4] leading-relaxed line-clamp-2">
-                          {item.description || item.overview || 'Deskripsi hasil karya proyek Veyora Creative Studio.'}
-                        </p>
-                      </div>
-
-                      <div className="pt-4 border-t border-[#23262B] flex items-center justify-between text-xs text-[#A3AAB4]">
-                        <span>{item.client_name || item.client || 'Klien Veyora'}</span>
-                        <span className="inline-flex items-center gap-1 font-medium text-[#D9DEE6] group-hover:text-white transition-colors">
-                          Detail <ArrowUpRight className="w-3.5 h-3.5" />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center justify-center gap-2 pt-4">
-              {portfolios.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => {
-                    if (sliderRef.current) {
-                      const total = portfolios.length;
-                      const scrollTarget = (sliderRef.current.scrollWidth / total) * i;
-                      sliderRef.current.scrollTo({ left: scrollTarget, behavior: 'smooth' });
-                    }
-                  }}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    i === activeSlide ? 'w-8 bg-[#5C6773] shadow-lg' : 'w-2 bg-white/20'
-                  }`}
-                />
-              ))}
-            </div>
+          <div className="grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {visible.map((item, index) => {
+              const image = item.thumbnail || item.cover_image || item.image;
+              const title = item.project_name || item.title;
+              return <button key={item.id || item._id || item.slug || title} type="button" onClick={() => setSelected(item)} aria-label={`Lihat detail proyek ${title}`} className="group min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8F53D] focus-visible:ring-offset-4 focus-visible:ring-offset-[#080D10]">
+                <div className="relative aspect-[.88] overflow-hidden rounded-xl border border-[#1D292E] bg-[#11191D]">
+                  {image && <img src={image} alt={title || ''} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]" />}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#080D10]/85 via-transparent to-transparent opacity-90" />
+                  {item.category && <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-[#080D10]/75 px-3 py-1.5 text-[10px] uppercase tracking-[.15em] text-[#DCE5E7] backdrop-blur">{item.category}</span>}
+                  <span className="absolute bottom-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-[#C8F53D] text-[#080D10] transition-transform group-hover:rotate-45"><ArrowUpRight className="h-5 w-5" /></span>
+                  <span className="absolute bottom-5 left-4 font-editorial text-3xl text-white/40">0{index + 1}</span>
+                </div>
+                <div className="mt-4 flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="truncate font-head text-lg text-white">{title}</h3>{item.client_name && <p className="mt-1 text-xs text-[#8A979E]">{item.client_name}</p>}</div></div>
+              </button>;
+            })}
           </div>
         )}
-
       </div>
-
-      {selectedItem && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity duration-300" onClick={closeDrawer} />
-          <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div className="w-screen max-w-md sm:max-w-lg bg-[#121417] border-l border-[#23262B] text-white flex flex-col justify-between shadow-2xl relative z-10">
-              <button onClick={closeDrawer} className="absolute top-4 right-4 z-20 bg-black/60 hover:bg-black p-2 rounded-full text-[#A3AAB4] hover:text-white border border-[#23262B]">
-                <X className="w-5 h-5" />
-              </button>
-
-              <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                {(() => {
-                  const imgs = getItemImages(selectedItem);
-                  return (
-                    <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-black/60 border border-[#23262B]">
-                      <img src={imgs[currentImageIndex]} alt="Portfolio Gallery" className="w-full h-full object-cover" />
-                      {imgs.length > 1 && (
-                        <>
-                          <button onClick={() => setCurrentImageIndex((prev) => (prev === 0 ? imgs.length - 1 : prev - 1))} className="absolute left-3 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black p-2 rounded-full border border-[#23262B]">
-                            <ChevronLeft className="w-4 h-4" />
-                          </button>
-                          <button onClick={() => setCurrentImageIndex((prev) => (prev === imgs.length - 1 ? 0 : prev + 1))} className="absolute right-3 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-black p-2 rounded-full border border-[#23262B]">
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#23262B]">
-                            {imgs.map((_, i) => (
-                              <button key={i} onClick={() => setCurrentImageIndex(i)} className={`h-1.5 rounded-full transition-all duration-300 ${i === currentImageIndex ? 'w-6 bg-white' : 'w-2 bg-white/40'}`} />
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  );
-                })()}
-
-                <div className="space-y-5">
-                  <div>
-                    <span className="text-[10px] font-semibold tracking-wider text-[#A3AAB4] uppercase">
-                      {selectedItem.category || 'WEBSITE & DIGITAL ADS'}
-                    </span>
-                    <h2 className="text-2xl font-bold text-white mt-1">
-                      {selectedItem.project_name || selectedItem.title}
-                    </h2>
-                    <p className="text-xs text-[#A3AAB4] leading-relaxed mt-2">
-                      {selectedItem.description || selectedItem.overview}
-                    </p>
-                  </div>
-
-                  {selectedItem.challenge && (
-                    <div className="space-y-1">
-                      <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#A3AAB4]">TANTANGAN</h4>
-                      <p className="text-xs text-[#D9DEE6] leading-relaxed">{selectedItem.challenge}</p>
-                    </div>
-                  )}
-
-                  {selectedItem.solution && (
-                    <div className="space-y-1">
-                      <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#A3AAB4]">SOLUSI</h4>
-                      <p className="text-xs text-[#D9DEE6] leading-relaxed">{selectedItem.solution}</p>
-                    </div>
-                  )}
-
-                  {Array.isArray(selectedItem.deliverables) && selectedItem.deliverables.length > 0 && (
-                    <div className="space-y-2">
-                      <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#A3AAB4]">DELIVERABLES</h4>
-                      <ul className="space-y-1.5">
-                        {selectedItem.deliverables.map((item, idx) => (
-                          <li key={idx} className="text-xs text-[#D9DEE6] flex items-center gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#5C6773]" />
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="p-4 border-t border-[#23262B] bg-[#121417]">
-                <button onClick={handlePesanProyek} className="w-full bg-[#5C6773] hover:bg-[#D9DEE6] hover:text-black text-white font-medium py-3 px-4 rounded-xl text-sm transition-all duration-300 flex items-center justify-center gap-2 group shadow-lg">
-                  Pesan Proyek Serupa <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <PortfolioDrawer item={selected} open={Boolean(selected)} onOpenChange={(open) => { if (!open) setSelected(null); }} />
     </section>
   );
 }

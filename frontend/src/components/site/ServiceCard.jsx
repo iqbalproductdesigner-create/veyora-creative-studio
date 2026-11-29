@@ -23,24 +23,24 @@ export default function ServiceCard({ service, index = 0 }) {
           ) : (
             <div className="w-full h-full bg-[#080D10]" />
           )}
-          <span className="absolute top-4 left-4 text-[10px] uppercase tracking-widest font-body text-white bg-[#080D10]/80 border border-[#23262B] rounded-full px-3 py-1">
+          <span className="absolute top-4 left-4 text-[10px] uppercase tracking-widest font-body text-white bg-[#080D10]/80 border border-[#1D292E] rounded-full px-3 py-1">
             {service.category}
           </span>
         </div>
         <div className="p-6 flex flex-col flex-1">
           <div className="flex items-start justify-between gap-3">
             <h3 className="font-head text-white text-xl">{service.title}</h3>
-            <ArrowUpRight className="w-5 h-5 text-[#A3AAB4] group-hover:text-white transition-colors shrink-0" />
+            <ArrowUpRight className="w-5 h-5 text-[#8A979E] group-hover:text-white transition-colors shrink-0" />
           </div>
-          <p className="font-body text-sm text-[#A3AAB4] leading-relaxed mt-3 flex-1">
+          <p className="font-body text-sm text-[#8A979E] leading-relaxed mt-3 flex-1">
             {service.short_description}
           </p>
-          <div className="flex items-center justify-between mt-6 pt-5 border-t border-[#23262B]">
+          <div className="flex items-center justify-between mt-6 pt-5 border-t border-[#1D292E]">
             <div>
-              <p className="font-body text-[11px] text-[#A3AAB4] uppercase tracking-wider">Mulai dari</p>
+              <p className="font-body text-[11px] text-[#8A979E] uppercase tracking-wider">Mulai dari</p>
               <p className="font-head text-white text-lg">{service.starting_price}</p>
             </div>
-            <div className="flex items-center gap-1.5 text-[#A3AAB4]">
+            <div className="flex items-center gap-1.5 text-[#8A979E]">
               <Clock className="w-3.5 h-3.5" />
               <span className="font-body text-xs">{service.estimated_time}</span>
             </div>

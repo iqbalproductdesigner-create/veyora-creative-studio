@@ -5,7 +5,6 @@ import Footer from "../components/site/Footer";
 import Marquee from "../components/site/Marquee";
 import WhatsAppFloat from "../components/site/WhatsAppFloat";
 import Hero from "../components/home/Hero";
-import Statistics from "../components/home/Statistics";
 import WhyChoose from "../components/home/WhyChoose";
 import Services from "../components/home/Services";
 import Portfolio from "../components/home/Portfolio";
@@ -73,7 +72,6 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <Statistics />
         <Marquee />
         <WhyChoose />
         <Services />

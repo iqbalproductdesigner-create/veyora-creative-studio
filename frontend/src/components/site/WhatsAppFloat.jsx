@@ -14,9 +14,9 @@ export default function WhatsAppFloat() {
       data-analytics="whatsapp"
       data-testid="whatsapp-float"
       aria-label="Konsultasi via WhatsApp"
-      className="fixed bottom-6 right-6 z-40 w-14 h-14 rounded-full bg-[#5C6773] grid place-items-center shadow-[0_0_24px_rgba(92,103,115,0.4)] hover:brightness-110 active:scale-95 transition-all"
+      className="fixed bottom-6 right-6 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#C8F53D] text-[#080D10] shadow-[0_0_24px_rgba(200,245,61,0.22)] transition-all hover:brightness-110 active:scale-95"
     >
-      <MessageCircle className="w-6 h-6 text-white" />
+      <MessageCircle className="w-6 h-6" />
     </a>
   );
 }

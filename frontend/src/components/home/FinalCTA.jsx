@@ -18,13 +18,13 @@ export default function FinalCTA() {
           viewport={viewport}
           className="relative surface-card overflow-hidden px-8 py-16 md:px-16 md:py-24 text-center"
         >
-          <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[400px] h-[400px] rounded-full bg-[#5C6773] blur-[150px] opacity-15" aria-hidden />
+          <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[400px] h-[400px] rounded-full bg-[#C8F53D] blur-[150px] opacity-15" aria-hidden />
           <div className="relative">
             <span className="eyebrow">Mulai Sekarang</span>
             <h2 className="font-head font-bold text-white text-3xl md:text-5xl lg:text-6xl tracking-tight leading-tight mt-5 max-w-3xl mx-auto">
               Siap membuat produkmu tampil beda?
             </h2>
-            <p className="font-body text-[#A3AAB4] text-base md:text-lg mt-6 max-w-xl mx-auto leading-relaxed">
+            <p className="font-body text-[#8A979E] text-base md:text-lg mt-6 max-w-xl mx-auto leading-relaxed">
               Mulai dari konsultasi gratis hari ini. Tanpa komitmen, tanpa biaya tersembunyi.
               Ceritakan produk Anda, biar kami bantu selebihnya.
             </p>

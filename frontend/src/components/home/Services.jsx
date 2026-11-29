@@ -1,121 +1,64 @@
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Clock } from 'lucide-react';
-import api from '../../lib/api';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { useContent } from '../../context/ContentContext';
+
+const lowestPrice = (service) => {
+  if (service.starting_price) return service.starting_price;
+  const prices = (service.pricing || []).map((p) => Number(String(p.price || '').replace(/\D/g, ''))).filter(Boolean);
+  const price = Math.min(...prices);
+  return Number.isFinite(price) ? `Rp ${price.toLocaleString('id-ID')}` : null;
+};
 
 export default function Services() {
-  const [services, setServices] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const fallbackServiceImages = [
-    'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?q=80&w=800&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1589939705384-5185137a7f0f?q=80&w=800&auto=format&fit=crop',
-    'https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=800&auto=format&fit=crop'
-  ];
-
-  useEffect(() => {
-    fetchServices();
-  }, []);
-
-  const fetchServices = async () => {
-    try {
-      const res = await api.get('/services');
-      if (res.data && Array.isArray(res.data)) {
-        setServices(res.data);
-      }
-    } catch (err) {
-      console.error('Failed to fetch services:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getLowestPrice = (service) => {
-    if (service.starting_price) return service.starting_price;
-    if (Array.isArray(service.pricing) && service.pricing.length > 0) {
-      const prices = service.pricing.map(p => typeof p.price === 'number' ? p.price : parseInt(String(p.price).replace(/\D/g, '')) || 0);
-      const min = Math.min(...prices.filter(p => p > 0));
-      if (min && min !== Infinity) return `Rp ${min.toLocaleString('id-ID')}`;
-    }
-    return 'Hubungi Kami';
-  };
-
-  const getServiceImage = (service, idx) => {
-    const img = service.cover_image || service.image || service.og_image;
-    if (img && typeof img === 'string' && img.trim() !== '') return img;
-    return fallbackServiceImages[idx % fallbackServiceImages.length];
-  };
+  const { services = [], loading } = useContent();
+  const [selected, setSelected] = useState(0);
+  const active = services[selected] || services[0];
+  const image = active?.hero_image || active?.thumbnail;
 
   return (
-    <section id="services" className="py-24 bg-[#080D10] text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-          <div className="space-y-4 max-w-2xl">
-            <span className="inline-block text-xs font-semibold tracking-wider text-[#D9DEE6] border border-[#23262B] px-3 py-1 rounded-full bg-[#121417] uppercase">
-              LAYANAN KAMI
-            </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
-              Semua yang dibutuhkan brand Anda
-            </h2>
+    <section id="services" className="section-pad border-y border-[#1D292E] bg-[#0A1013] text-white">
+      <div className="veyora-container">
+        <div className="mb-12 flex flex-col gap-5 md:mb-16 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <span className="eyebrow">Layanan Kami</span>
+            <h2 className="mt-4 text-4xl font-semibold leading-[1.05] tracking-[-.04em] md:text-6xl">Satu partner kreatif,<br /><span className="font-editorial font-normal italic text-[#C8F53D]">banyak kemungkinan.</span></h2>
           </div>
-          <p className="text-[#A3AAB4] text-sm sm:text-base max-w-md leading-relaxed">
-            Dari kemasan hingga konten digital, kami siapkan semuanya dalam satu tempat yang rapi dan terjangkau.
-          </p>
+          <p className="max-w-sm text-sm leading-6 text-[#AAB5B8] md:text-base md:leading-7">Dari kemasan hingga pengalaman digital, temukan layanan yang sesuai dengan kebutuhan brand Anda.</p>
         </div>
 
-        {loading ? (
-          <div className="text-center py-12 text-[#A3AAB4]">Memuat layanan dari database...</div>
-        ) : services.length === 0 ? (
-          <div className="text-center py-12 text-[#A3AAB4]">Belum ada data layanan di database.</div>
+        {loading ? <p className="py-12 text-sm text-[#8A979E]">Memuat layanan…</p> : services.length === 0 ? (
+          <p className="rounded-2xl border border-[#1D292E] px-6 py-10 text-sm text-[#8A979E]">Layanan akan ditampilkan di sini setelah ditambahkan dari panel admin.</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {services.map((service, idx) => (
-              <Link
-                key={service.id || service._id || idx}
-                to={`/services/${service.slug}`}
-                className="group relative rounded-2xl bg-[#121417] border border-[#23262B] overflow-hidden hover:border-[#5C6773] transition-all duration-300 flex flex-col justify-between p-6"
-              >
-                <div className="aspect-[16/9] rounded-xl overflow-hidden mb-6 bg-black/40 relative">
-                  <img
-                    src={getServiceImage(service, idx)}
-                    alt={service.title || service.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => { e.target.src = fallbackServiceImages[idx % fallbackServiceImages.length]; }}
-                  />
-                </div>
+          <div className="grid gap-8 lg:grid-cols-[.85fr_1.15fr] lg:gap-14">
+            <div className="divide-y divide-[#1D292E] border-y border-[#1D292E]">
+              {services.map((service, index) => (
+                <button key={service.id || service._id || service.slug} type="button" onMouseEnter={() => setSelected(index)} onFocus={() => setSelected(index)} onClick={() => setSelected(index)} aria-pressed={selected === index} className={`group grid w-full grid-cols-[2.5rem_1fr_auto] items-center gap-3 py-5 text-left transition-colors sm:grid-cols-[3rem_1fr_auto] sm:gap-4 sm:py-6 ${selected === index ? 'text-white' : 'text-[#8A979E] hover:text-white'}`}>
+                  <span className={`font-editorial text-2xl ${selected === index ? 'text-[#C8F53D]' : 'text-[#56646A]'}`}>0{index + 1}</span>
+                  <span className="min-w-0"><span className="block truncate font-head text-lg sm:text-xl">{service.title || service.name}</span><span className="mt-1 block truncate text-xs text-[#8A979E]">{service.category || service.short_description}</span></span>
+                  <ArrowUpRight aria-hidden className={`h-5 w-5 transition-transform ${selected === index ? 'text-[#C8F53D] -translate-y-0.5 translate-x-0.5' : ''}`} />
+                </button>
+              ))}
+            </div>
 
-                <div className="space-y-3 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xl font-bold text-white group-hover:text-[#D9DEE6] transition-colors">
-                        {service.title || service.name}
-                      </h3>
-                      <ArrowUpRight className="w-5 h-5 text-[#A3AAB4] group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                    </div>
-                    <p className="text-xs text-[#A3AAB4] leading-relaxed mt-2 line-clamp-2">
-                      {service.short_description || service.description || 'Layanan profesional dari Veyora Creative Studio.'}
-                    </p>
+            <div className="relative min-h-[22rem] overflow-hidden rounded-2xl border border-[#1D292E] bg-[#11191D] sm:min-h-[28rem]">
+              {image && <img key={image} src={image} alt={active?.title || active?.name || 'Visual layanan'} className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300" />}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#080D10] via-[#080D10]/20 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                <div className="flex flex-wrap items-end justify-between gap-5">
+                  <div className="max-w-lg">
+                    {active?.category && <p className="mb-2 text-xs uppercase tracking-[.18em] text-[#C8F53D]">{active.category}</p>}
+                    <h3 className="font-head text-2xl font-semibold text-white sm:text-3xl">{active?.title || active?.name}</h3>
+                    {active?.short_description && <p className="mt-2 max-w-md text-sm leading-6 text-[#C4CECF]">{active.short_description}</p>}
                   </div>
-
-                  <div className="pt-4 border-t border-[#23262B] flex items-center justify-between text-xs text-[#A3AAB4] mt-4">
-                    <div>
-                      <span className="text-[10px] uppercase tracking-wider text-[#A3AAB4] block">MULAI DARI</span>
-                      <span className="font-semibold text-white group-hover:text-[#D9DEE6] transition-colors">
-                        {getLowestPrice(service)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[#A3AAB4]">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span className="text-[11px]">{service.duration || '3 - 7 Hari'}</span>
-                    </div>
-                  </div>
+                  <Link to={`/services/${active?.slug}`} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#C8F53D] px-5 text-sm font-semibold text-[#080D10] transition-transform hover:translate-x-1">
+                    {lowestPrice(active) ? `Mulai ${lowestPrice(active)}` : 'Lihat Layanan'} <ArrowRight className="h-4 w-4" />
+                  </Link>
                 </div>
-              </Link>
-            ))}
+              </div>
+            </div>
           </div>
         )}
-
       </div>
     </section>
   );

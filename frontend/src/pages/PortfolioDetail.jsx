@@ -70,7 +70,7 @@ export default function PortfolioDetail() {
       <Navbar />
       <main className="pt-20">
         <section className="veyora-container pt-14 pb-10">
-          <Link to="/#portfolio" className="flex w-fit items-center gap-2 text-[#A3AAB4] hover:text-white transition-colors font-body text-sm mb-8">
+          <Link to="/#portfolio" className="flex w-fit items-center gap-2 text-[#8A979E] hover:text-white transition-colors font-body text-sm mb-8">
             <ArrowLeft className="w-4 h-4" /> Semua Portfolio
           </Link>
           <span className="eyebrow block">{item.category}</span>
@@ -79,7 +79,7 @@ export default function PortfolioDetail() {
             {item.project_name}
           </motion.h1>
           {item.overview && (
-            <p className="font-body text-[#A3AAB4] text-base md:text-lg leading-relaxed mt-6 max-w-2xl">{item.overview}</p>
+            <p className="font-body text-[#8A979E] text-base md:text-lg leading-relaxed mt-6 max-w-2xl">{item.overview}</p>
           )}
         </section>
 
@@ -95,7 +95,7 @@ export default function PortfolioDetail() {
                   src={g}
                   alt={`${item.project_name} ${i + 1}`}
                   loading="lazy"
-                  className={`w-full rounded-2xl border border-[#23262B] object-cover ${i === 0 ? "md:col-span-2 max-h-[560px]" : "max-h-[420px]"}`}
+                  className={`w-full rounded-2xl border border-[#1D292E] object-cover ${i === 0 ? "md:col-span-2 max-h-[560px]" : "max-h-[420px]"}`}
                 />
               ))}
             </motion.div>
@@ -103,19 +103,19 @@ export default function PortfolioDetail() {
         )}
 
         {/* Details */}
-        <section className="section-pad border-t border-[#23262B]">
+        <section className="section-pad border-t border-[#1D292E]">
           <div className="veyora-container grid grid-cols-1 lg:grid-cols-3 gap-12">
             <div className="lg:col-span-2 space-y-10">
               {item.challenge && (
                 <div>
                   <h2 className="font-head text-white text-2xl mb-3">Tantangan</h2>
-                  <p className="font-body text-[#A3AAB4] leading-relaxed">{item.challenge}</p>
+                  <p className="font-body text-[#8A979E] leading-relaxed">{item.challenge}</p>
                 </div>
               )}
               {item.solution && (
                 <div>
                   <h2 className="font-head text-white text-2xl mb-3">Solusi Kami</h2>
-                  <p className="font-body text-[#A3AAB4] leading-relaxed">{item.solution}</p>
+                  <p className="font-body text-[#8A979E] leading-relaxed">{item.solution}</p>
                 </div>
               )}
             </div>
@@ -125,8 +125,8 @@ export default function PortfolioDetail() {
                   <h3 className="font-head text-white text-lg mb-4">Yang Dikerjakan</h3>
                   <ul className="space-y-3">
                     {item.deliverables.map((d, i) => (
-                      <li key={i} className="flex items-start gap-3 font-body text-sm text-[#A3AAB4]">
-                        <Check className="w-4 h-4 text-[#5C6773] mt-0.5 shrink-0" /> {d}
+                      <li key={i} className="flex items-start gap-3 font-body text-sm text-[#8A979E]">
+                        <Check className="w-4 h-4 text-[#C8F53D] mt-0.5 shrink-0" /> {d}
                       </li>
                     ))}
                   </ul>
@@ -137,7 +137,7 @@ export default function PortfolioDetail() {
                   <p className="eyebrow mb-3">Layanan Terkait</p>
                   <div className="flex flex-col gap-3">
                     {related.map((r) => (
-                      <Link key={r.slug} to={`/services/${r.slug}`} className="font-head text-white text-lg hover:text-[#D9DEE6] transition-colors inline-flex items-center gap-2">
+                      <Link key={r.slug} to={`/services/${r.slug}`} className="font-head text-white text-lg hover:text-[#DCE5E7] transition-colors inline-flex items-center gap-2">
                         {r.title} <ArrowRight className="w-4 h-4" />
                       </Link>
                     ))}
@@ -149,10 +149,10 @@ export default function PortfolioDetail() {
         </section>
 
         {/* CTA */}
-        <section className="section-pad border-t border-[#23262B]">
+        <section className="section-pad border-t border-[#1D292E]">
           <div className="veyora-container text-center">
             <h2 className="font-head font-bold text-white text-3xl md:text-5xl tracking-tight mb-6">Punya proyek serupa?</h2>
-            <p className="font-body text-[#A3AAB4] max-w-lg mx-auto mb-8">Ceritakan kebutuhan Anda. Konsultasi gratis dan tanpa komitmen.</p>
+            <p className="font-body text-[#8A979E] max-w-lg mx-auto mb-8">Ceritakan kebutuhan Anda. Konsultasi gratis dan tanpa komitmen.</p>
             <a href={waLink(settings?.whatsapp_number, waMsg)} target="_blank" rel="noreferrer" data-testid="portfolio-detail-cta" className="btn-primary">
               <MessageCircle className="w-4 h-4" /> Konsultasi Gratis <ArrowRight className="w-4 h-4" />
             </a>

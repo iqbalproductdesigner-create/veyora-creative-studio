@@ -10,9 +10,9 @@ const TESTIMONIALS = [
 
 export default function Testimonials() {
   return (
-    <section data-testid="testimonials-section" className="section-pad bg-[#0a0f13] border-y border-[#23262B]">
+    <section data-testid="testimonials-section" className="section-pad bg-[#0a0f13] border-y border-[#1D292E]">
       <div className="veyora-container">
-        <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={viewport} className="max-w-2xl mb-16">
+        <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={viewport} className="mb-12 max-w-2xl md:mb-16">
           <span className="eyebrow">Kata Klien Kami</span>
           <h2 className="font-head font-bold text-white text-3xl md:text-5xl tracking-tight leading-tight mt-4">
             Cerita di balik brand yang bertumbuh
@@ -24,24 +24,24 @@ export default function Testimonials() {
           initial="hidden"
           whileInView="show"
           viewport={viewport}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6"
+          className="grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_.9fr]"
         >
           {TESTIMONIALS.map((t, i) => (
-            <motion.div key={i} variants={fadeUp} custom={i} className="surface-card p-8 flex flex-col">
-              <Quote className="w-8 h-8 text-[#5C6773] mb-5" />
-              <div className="flex items-center gap-1 text-[#D9DEE6] mb-5">
+            <motion.div key={i} variants={fadeUp} custom={i} className={`surface-card flex flex-col p-6 sm:p-8 ${i === 0 ? 'lg:row-span-2 lg:p-10' : ''}`}>
+              <Quote aria-hidden className={`mb-5 text-[#C8F53D] ${i === 0 ? 'h-9 w-9' : 'h-7 w-7'}`} />
+              <div className="mb-5 flex items-center gap-1 text-[#C8F53D]">
                 {[0, 1, 2, 3, 4].map((s) => (
                   <Star key={s} className="w-3.5 h-3.5 fill-current" />
                 ))}
               </div>
-              <p className="font-body text-[#D9DEE6] leading-relaxed flex-1">“{t.text}”</p>
-              <div className="mt-8 pt-6 border-t border-[#23262B] flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#23262B] grid place-items-center font-head text-white">
+              <p className={`flex-1 font-body leading-relaxed text-[#DCE5E7] ${i === 0 ? 'text-lg sm:text-xl sm:leading-8' : 'text-sm'}`}>“{t.text}”</p>
+              <div className="mt-7 flex items-center gap-3 border-t border-[#1D292E] pt-5">
+                <div className="w-11 h-11 rounded-full bg-[#1D292E] grid place-items-center font-head text-white">
                   {t.name.charAt(0)}
                 </div>
                 <div>
                   <p className="font-head text-white text-sm">{t.name}</p>
-                  <p className="font-body text-xs text-[#A3AAB4]">{t.role}</p>
+                  <p className="font-body text-xs text-[#8A979E]">{t.role}</p>
                 </div>
               </div>
             </motion.div>

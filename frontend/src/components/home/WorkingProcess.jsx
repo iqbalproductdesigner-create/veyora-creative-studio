@@ -28,10 +28,10 @@ export default function WorkingProcess() {
         >
           {STEPS.map((s, i) => (
             <motion.div key={i} variants={fadeUp} custom={i} className="relative">
-              <p className="font-editorial text-6xl text-[#23262B] leading-none">{s.no}</p>
-              <div className="mt-5 pt-5 border-t border-[#23262B]">
+              <p className="font-editorial text-6xl text-[#1D292E] leading-none">{s.no}</p>
+              <div className="mt-5 pt-5 border-t border-[#1D292E]">
                 <h3 className="font-head text-white text-xl mb-3">{s.title}</h3>
-                <p className="font-body text-sm text-[#A3AAB4] leading-relaxed">{s.desc}</p>
+                <p className="font-body text-sm text-[#8A979E] leading-relaxed">{s.desc}</p>
               </div>
             </motion.div>
           ))}

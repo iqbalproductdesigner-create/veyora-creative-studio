@@ -47,14 +47,15 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
 
       {/* Package tabs */}
       {packages.length > 0 && (
-        <div className="flex gap-2 p-1 rounded-xl bg-[#080D10] border border-[#23262B] mb-5">
+        <div className="flex gap-2 p-1 rounded-xl bg-[#080D10] border border-[#1D292E] mb-5">
           {packages.map((p, i) => (
             <button
               key={i}
               data-testid={`pkg-tab-${i}`}
+              aria-pressed={pkgIndex === i}
               onClick={() => setPkgIndex(i)}
               className={`flex-1 rounded-lg py-2 text-xs font-body font-medium transition-colors ${
-                pkgIndex === i ? "bg-[#5C6773] text-white" : "text-[#A3AAB4] hover:text-white"
+                pkgIndex === i ? "bg-[#C8F53D] text-[#080D10]" : "text-[#8A979E] hover:text-white"
               }`}
             >
               {p.name}
@@ -69,16 +70,16 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
             <span className="font-head text-white text-lg">{pkg.name}</span>
             <span className="font-head text-white text-2xl">{pkg.price}</span>
           </div>
-          {pkg.description && <p className="font-body text-sm text-[#A3AAB4] mt-2">{pkg.description}</p>}
+          {pkg.description && <p className="font-body text-sm text-[#8A979E] mt-2">{pkg.description}</p>}
           {service.estimated_time && (
-            <p className="flex items-center gap-1.5 font-body text-xs text-[#A3AAB4] mt-3">
+            <p className="flex items-center gap-1.5 font-body text-xs text-[#8A979E] mt-3">
               <Clock className="w-3.5 h-3.5" /> Estimasi {service.estimated_time}
             </p>
           )}
           <ul className="mt-4 space-y-2.5">
             {(pkg.features || []).map((f, j) => (
-              <li key={j} className="flex items-start gap-2.5 font-body text-sm text-[#D9DEE6]">
-                <Check className="w-4 h-4 text-[#5C6773] mt-0.5 shrink-0" /> {f}
+              <li key={j} className="flex items-start gap-2.5 font-body text-sm text-[#DCE5E7]">
+                <Check className="w-4 h-4 text-[#C8F53D] mt-0.5 shrink-0" /> {f}
               </li>
             ))}
           </ul>
@@ -87,7 +88,7 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
 
       {/* Add-ons */}
       {addons.length > 0 && (
-        <div className="mt-6 pt-6 border-t border-[#23262B]">
+        <div className="mt-6 pt-6 border-t border-[#1D292E]">
           <p className="font-body text-sm text-white mb-3">Tambahan opsional</p>
           <div className="space-y-2">
             {addons.map((a, i) => {
@@ -96,16 +97,17 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
                 <button
                   key={i}
                   data-testid={`addon-${i}`}
+                  aria-pressed={checked}
                   onClick={() => toggleAddon(i)}
                   className={`w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
-                    checked ? "border-[#5C6773] bg-[#5C6773]/10" : "border-[#23262B] hover:border-[#3a3e45]"
+                    checked ? "border-[#C8F53D] bg-[#C8F53D]/10" : "border-[#1D292E] hover:border-[#3a3e45]"
                   }`}
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <span className={`w-5 h-5 rounded-md border grid place-items-center shrink-0 ${checked ? "bg-[#5C6773] border-[#5C6773]" : "border-[#3a3e45]"}`}>
-                      {checked && <Check className="w-3.5 h-3.5 text-white" />}
+                    <span className={`w-5 h-5 rounded-md border grid place-items-center shrink-0 ${checked ? "bg-[#C8F53D] border-[#C8F53D]" : "border-[#3a3e45]"}`}>
+                      {checked && <Check className="w-3.5 h-3.5 text-[#080D10]" />}
                     </span>
-                    <span className="font-body text-sm text-[#D9DEE6] truncate">{a.name}</span>
+                    <span className="font-body text-sm text-[#DCE5E7] truncate">{a.name}</span>
                   </span>
                   <span className="font-body text-sm text-white shrink-0">{a.price}</span>
                 </button>
@@ -116,8 +118,8 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
       )}
 
       {/* Total */}
-      <div className="mt-6 pt-6 border-t border-[#23262B] flex items-center justify-between">
-        <span className="font-body text-sm text-[#A3AAB4]">Estimasi Total</span>
+      <div className="mt-6 pt-6 border-t border-[#1D292E] flex items-center justify-between">
+        <span className="font-body text-sm text-[#8A979E]">Estimasi Total</span>
         <span data-testid="order-total" className="font-head text-white text-2xl">{formatRupiah(total)}</span>
       </div>
 
@@ -132,7 +134,7 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
       >
         <MessageCircle className="w-4 h-4" /> Lanjutkan via WhatsApp
       </a>
-      <p className="font-body text-xs text-[#A3AAB4] text-center mt-3">
+      <p className="font-body text-xs text-[#8A979E] text-center mt-3">
         Gratis konsultasi · Tanpa komitmen · Balasan cepat
       </p>
     </div>
@@ -143,10 +145,10 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
       <div className="lg:sticky lg:top-28">{Card}</div>
 
       {/* Mobile sticky bottom bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#121417]/95 backdrop-blur-sm border-t border-[#23262B] px-4 py-3" data-testid="mobile-order-bar">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0E1418]/95 backdrop-blur-xl border-t border-[#1D292E] px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))]" data-testid="mobile-order-bar">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="font-body text-[10px] uppercase tracking-wider text-[#A3AAB4]">Estimasi Total</p>
+            <p className="font-body text-[10px] uppercase tracking-wider text-[#8A979E]">Estimasi Total</p>
             <p className="font-head text-white text-lg leading-none mt-0.5">{formatRupiah(total)}</p>
           </div>
           <a

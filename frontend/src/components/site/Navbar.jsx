@@ -6,11 +6,11 @@ import { useContent } from "../../context/ContentContext";
 import { waLink } from "../../lib/whatsapp";
 
 const NAV = [
-  { label: "Home", to: "/", hash: "#home" },
-  { label: "Services", to: "/", hash: "#services" },
-  { label: "Portfolio", to: "/", hash: "#portfolio" },
-  { label: "FAQ", to: "/", hash: "#faq" },
-  { label: "Contact", to: "/", hash: "#contact" },
+  { label: "Beranda", hash: "#home", id: "home" },
+  { label: "Layanan", hash: "#services", id: "services" },
+  { label: "Portofolio", hash: "#portfolio", id: "portfolio" },
+  { label: "FAQ", hash: "#faq", id: "faq" },
+  { label: "Kontak", hash: "#contact", id: "contact" },
 ];
 
 export default function Navbar() {
@@ -44,24 +44,24 @@ export default function Navbar() {
     <header
       data-testid="navbar"
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-[#080D10]/95 backdrop-blur-sm border-b border-[#23262B]" : "bg-transparent"
+        scrolled ? "bg-[#080D10]/90 backdrop-blur-xl border-b border-[#1D292E]" : "bg-[#080D10]/60 backdrop-blur-sm"
       }`}
     >
-      <nav className="veyora-container flex items-center justify-between h-20">
+      <nav className="veyora-container flex items-center justify-between h-20" aria-label="Navigasi utama">
         <Link to="/" data-testid="navbar-logo" className="flex flex-col leading-none">
           <span className="font-head font-bold text-lg tracking-[0.18em] text-white">VEYORA</span>
-          <span className="font-body text-[10px] uppercase tracking-[0.35em] text-[#A3AAB4] mt-0.5">
+          <span className="font-body text-[10px] uppercase tracking-[0.35em] text-[#8A979E] mt-0.5">
             Creative Studio
           </span>
         </Link>
 
-        <div className="hidden lg:flex items-center gap-9">
+        <div className="hidden lg:flex items-center gap-8">
           {NAV.map((item) => (
             <button
               key={item.label}
-              data-testid={`nav-${item.label.toLowerCase()}`}
+              data-testid={`nav-${item.id}`}
               onClick={() => goTo(item.hash)}
-              className="font-body text-sm text-[#A3AAB4] hover:text-white transition-colors duration-200"
+              className="min-h-11 font-body text-sm text-[#AAB5B8] hover:text-[#C8F53D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8F53D] transition-colors duration-200"
             >
               {item.label}
             </button>
@@ -80,10 +80,12 @@ export default function Navbar() {
             Konsultasi Gratis
           </a>
           <button
-            className="lg:hidden text-white p-2"
+            className="lg:hidden text-white p-2 min-w-11 min-h-11 grid place-items-center rounded-full hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8F53D]"
             data-testid="navbar-mobile-toggle"
             onClick={() => setOpen((o) => !o)}
             aria-label="Menu"
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
           >
             {open ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -96,15 +98,16 @@ export default function Navbar() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="lg:hidden overflow-hidden bg-[#080D10] border-t border-[#23262B]"
+            id="mobile-navigation"
+            className="lg:hidden overflow-hidden bg-[#0B1114]/98 border-t border-[#1D292E]"
           >
             <div className="veyora-container py-6 flex flex-col gap-4">
               {NAV.map((item) => (
                 <button
                   key={item.label}
-                  data-testid={`nav-mobile-${item.label.toLowerCase()}`}
+                data-testid={`nav-mobile-${item.id}`}
                   onClick={() => goTo(item.hash)}
-                  className="text-left font-body text-base text-[#A3AAB4] hover:text-white transition-colors"
+                  className="min-h-11 text-left font-body text-base text-[#AAB5B8] hover:text-[#C8F53D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8F53D] transition-colors"
                 >
                   {item.label}
                 </button>

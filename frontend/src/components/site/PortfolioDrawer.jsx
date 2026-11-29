@@ -1,201 +1,97 @@
-import React, { useEffect, useState } from 'react';
-import { Button } from "@/components/ui/button";
-import { X, ChevronLeft, ChevronRight, ArrowUpRight } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Share2, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { useContent } from '../../context/ContentContext';
 
 export default function PortfolioDrawer({ item, open, onOpenChange }) {
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-
-  // Kumpulkan list gambar (Image utama + gallery)
-  const images = React.useMemo(() => {
+  const [activeImage, setActiveImage] = useState(0);
+  const drawerRef = useRef(null);
+  const closeRef = useRef(null);
+  const { services = [] } = useContent();
+  const images = useMemo(() => {
     if (!item) return [];
-    if (item.gallery && Array.isArray(item.gallery) && item.gallery.length > 0) {
-      return item.gallery;
-    }
-    return [item.image || item.image_url].filter(Boolean);
+    return [...new Set([item.thumbnail, item.cover_image, item.image, ...(item.gallery || []), ...(item.images || [])].filter((image) => typeof image === 'string' && image.trim()))];
+  }, [item]);
+  const title = item?.project_name || item?.title || '';
+  const relatedSlugs = [...(item?.related_services || []), item?.related_service].filter(Boolean);
+  const relatedService = services.find((service) => relatedSlugs.includes(service.slug)) || services.find((service) => service.category && service.category === item?.category);
+  const serviceUrl = relatedService ? `/services/${relatedService.slug}` : '/#services';
+
+  useEffect(() => {
+    setActiveImage(0);
   }, [item]);
 
-  // Reset index gambar ketika item berubah
   useEffect(() => {
-    setActiveImageIndex(0);
-  }, [item]);
-
-  // Lock Body Scroll
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
+    if (!open) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') onOpenChange(false);
+      if (event.key !== 'Tab' || !drawerRef.current) return;
+      const focusable = [...drawerRef.current.querySelectorAll('a[href], button:not([disabled])')];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     };
-  }, [open]);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus?.();
+    };
+  }, [open, onOpenChange]);
 
   if (!open || !item) return null;
 
-  const handlePrevImage = () => {
-    setActiveImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title, text: item.overview || item.description || title, url: window.location.href });
+      else { await navigator.clipboard.writeText(window.location.href); toast.success('Tautan berhasil disalin'); }
+    } catch (error) {
+      if (error.name !== 'AbortError') toast.error('Tautan belum bisa dibagikan');
+    }
   };
-
-  const handleNextImage = () => {
-    setActiveImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
-
-  // Tentukan link halaman detail service sesuai kategori
-  const serviceDetailLink = item.serviceSlug 
-    ? `/services/${item.serviceSlug}` 
-    : `/services#${(item.category || '').toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end transition-opacity duration-300">
-      
-      {/* Backdrop Dark Transparan */}
-      <div 
-        className="fixed inset-0 bg-black/80 backdrop-blur-md animate-in fade-in duration-300"
-        onClick={() => onOpenChange(false)} 
-      />
+    <div className="fixed inset-0 z-[60] flex justify-end" data-testid="portfolio-drawer">
+      <button type="button" aria-label="Tutup detail portofolio" className="absolute inset-0 cursor-default bg-black/75 backdrop-blur-sm" onClick={() => onOpenChange(false)} />
+      <aside ref={drawerRef} role="dialog" aria-modal="true" aria-labelledby="portfolio-drawer-title" tabIndex={-1} className="relative z-10 flex h-[100dvh] w-full flex-col overflow-hidden border-l border-[#1D292E] bg-[#0E1418] text-white shadow-2xl outline-none md:w-[min(42rem,64vw)]">
+        <button ref={closeRef} type="button" onClick={() => onOpenChange(false)} aria-label="Tutup" className="absolute right-4 top-4 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-[#080D10]/80 text-white backdrop-blur transition-colors hover:border-[#C8F53D] hover:text-[#C8F53D]"><X className="h-5 w-5" /></button>
 
-      {/* Side Drawer Container - Full Dark Theme */}
-      <div className="relative z-10 w-full max-w-md md:max-w-lg h-full bg-[#0D1117] text-white border-l border-zinc-800/80 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300">
-        
-        {/* Top Close Button */}
-        <Button 
-          variant="secondary" 
-          size="icon" 
-          className="absolute top-4 right-4 z-30 rounded-full h-8 w-8 bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/50 backdrop-blur"
-          onClick={() => onOpenChange(false)}
-        >
-          <X className="w-4 h-4" />
-        </Button>
-
-        {/* Scrollable Body */}
-        <div className="overflow-y-auto flex-1">
-          
-          {/* Image Slider / Carousel Section */}
-          <div className="relative aspect-video w-full bg-zinc-950 overflow-hidden border-b border-zinc-800">
-            {images.length > 0 && (
-              <img
-                src={images[activeImageIndex]}
-                alt={`${item.title} slide ${activeImageIndex + 1}`}
-                className="w-full h-full object-cover transition-all duration-300"
-              />
-            )}
-
-            {/* Toggle Panah (Kiri & Kanan) jika ada lebih dari 1 gambar */}
-            {images.length > 1 && (
-              <>
-                <button
-                  onClick={handlePrevImage}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 z-20 h-8 w-8 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur border border-white/10 transition-all"
-                  aria-label="Previous Image"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={handleNextImage}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 z-20 h-8 w-8 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center backdrop-blur border border-white/10 transition-all"
-                  aria-label="Next Image"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-
-                {/* Dot Indicators */}
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur border border-white/10">
-                  {images.map((_, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => setActiveImageIndex(idx)}
-                      className={`h-1.5 rounded-full transition-all ${
-                        activeImageIndex === idx ? "w-5 bg-white" : "w-1.5 bg-white/40"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </>
-            )}
+        <div tabIndex={0} aria-label="Konten proyek" className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-8 focus-visible:outline-none">
+          <div className="relative aspect-[1.15] w-full bg-[#11191D] sm:aspect-[1.5]">
+            {images[activeImage] && <img src={images[activeImage]} alt={`${title} — gambar ${activeImage + 1}`} className="h-full w-full object-cover" />}
+            {images.length > 1 && <>
+              <button type="button" aria-label="Gambar sebelumnya" onClick={() => setActiveImage((activeImage + images.length - 1) % images.length)} className="absolute left-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur hover:bg-black"><ChevronLeft /></button>
+              <button type="button" aria-label="Gambar berikutnya" onClick={() => setActiveImage((activeImage + 1) % images.length)} className="absolute right-4 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/60 text-white backdrop-blur hover:bg-black"><ChevronRight /></button>
+            </>}
           </div>
-
-          {/* Content Description & Meta */}
-          <div className="p-6 space-y-6">
-            
-            {/* Category & Title */}
-            <div className="space-y-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                {item.category || item.category_name || "Project Detail"}
-              </span>
-              <h2 className="text-2xl font-bold tracking-tight text-white leading-snug">
-                {item.title}
-              </h2>
-              <p className="text-sm text-zinc-400 leading-relaxed">
-                {item.description || item.shortDescription}
-              </p>
+          {images.length > 1 && <div className="flex gap-2 overflow-x-auto px-5 pt-4 sm:px-8">{images.map((image, index) => <button type="button" key={image} onClick={() => setActiveImage(index)} aria-label={`Pilih gambar ${index + 1}`} aria-pressed={index === activeImage} className={`h-16 w-20 shrink-0 overflow-hidden rounded-lg border transition-colors ${index === activeImage ? 'border-[#C8F53D]' : 'border-[#29383E]'}`}><img src={image} alt="" className="h-full w-full object-cover" /></button>)}</div>}
+          <div className="space-y-7 px-5 py-7 sm:px-8 sm:py-9">
+            <div>
+              {item.category && <p className="text-xs uppercase tracking-[.18em] text-[#C8F53D]">{item.category}</p>}
+              <h2 id="portfolio-drawer-title" className="mt-3 font-head text-3xl font-semibold tracking-[-.03em] sm:text-4xl">{title}</h2>
+              {(item.overview || item.description) && <p className="mt-4 max-w-2xl text-sm leading-7 text-[#AAB5B8] sm:text-base">{item.overview || item.description}</p>}
             </div>
-
-            {/* Tantangan */}
-            {item.details?.challenge && (
-              <div className="space-y-1.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                  TANTANGAN
-                </h4>
-                <p className="text-sm text-zinc-300 leading-relaxed">
-                  {item.details.challenge}
-                </p>
-              </div>
-            )}
-
-            {/* Solusi */}
-            {item.details?.solution && (
-              <div className="space-y-1.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                  SOLUSI
-                </h4>
-                <p className="text-sm text-zinc-300 leading-relaxed">
-                  {item.details.solution}
-                </p>
-              </div>
-            )}
-
-            {/* Deliverables */}
-            {item.deliverables && (
-              <div className="space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                  DELIVERABLES
-                </h4>
-                <ul className="space-y-2 text-sm text-zinc-300">
-                  {Array.isArray(item.deliverables) ? (
-                    item.deliverables.map((deliv, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="text-zinc-400 font-bold">•</span>
-                        <span>{deliv}</span>
-                      </li>
-                    ))
-                  ) : (
-                    <li className="flex items-start gap-2">
-                      <span className="text-zinc-400 font-bold">•</span>
-                      <span>{item.deliverables}</span>
-                    </li>
-                  )}
-                </ul>
-              </div>
-            )}
-
+            {(item.challenge || item.solution) && <div className="grid gap-6 border-y border-[#1D292E] py-6 sm:grid-cols-2">
+              {item.challenge && <div><p className="eyebrow">Tantangan</p><p className="mt-2 text-sm leading-6 text-[#DCE5E7]">{item.challenge}</p></div>}
+              {item.solution && <div><p className="eyebrow">Solusi</p><p className="mt-2 text-sm leading-6 text-[#DCE5E7]">{item.solution}</p></div>}
+            </div>}
+            {Array.isArray(item.deliverables) && item.deliverables.length > 0 && <div><p className="eyebrow mb-3">Yang dikerjakan</p><ul className="space-y-3">{item.deliverables.map((detail, index) => <li key={`${detail}-${index}`} className="flex items-start gap-3 text-sm leading-6 text-[#DCE5E7]"><Check className="mt-1 h-4 w-4 shrink-0 text-[#C8F53D]" />{detail}</li>)}</ul></div>}
           </div>
         </div>
 
-        {/* Sticky CTA Bottom Bar - Matched with Theme Button Style */}
-        <div className="p-4 border-t border-zinc-800 bg-[#0D1117] shrink-0">
-          <Button 
-            className="w-full rounded-full py-6 text-sm md:text-base font-semibold gap-2 bg-[#3b434e] hover:bg-[#4a5462] text-white transition-all shadow-lg border border-white/10" 
-            asChild
-          >
-            <a href={serviceDetailLink}>
-              <span>Pesan Proyek Serupa</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-          </Button>
+        <div className="shrink-0 border-t border-[#1D292E] bg-[#0E1418]/95 px-4 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:px-8 sm:py-4">
+          <div className="mx-auto flex max-w-2xl gap-3">
+            <Link to={serviceUrl} onClick={() => onOpenChange(false)} className="btn-primary flex-1">Pesan layanan serupa <ArrowUpRight className="h-4 w-4" /></Link>
+            <button type="button" onClick={share} className="btn-secondary min-h-11 px-4" aria-label="Bagikan proyek"><Share2 className="h-4 w-4" /><span className="hidden sm:inline">Bagikan</span></button>
+          </div>
         </div>
-
-      </div>
+      </aside>
     </div>
   );
 }
