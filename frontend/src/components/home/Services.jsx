@@ -8,7 +8,6 @@ const formatPrice = (value) => {
   return /^\d+$/.test(text) ? `Rp ${Number(text).toLocaleString("id-ID")}` : text;
 };
 
-// Pakai field `tags` kalau suatu saat ditambahkan di master data; kalau belum, turunkan dari data yang ada.
 const tagsFor = (service) => {
   if (Array.isArray(service.tags) && service.tags.length) return service.tags.slice(0, 4);
   return [
@@ -18,8 +17,6 @@ const tagsFor = (service) => {
   ].filter(Boolean);
 };
 
-/* --------------------------------- Preview -------------------------------- */
-// Cover memakai sumber yang sama dengan hero di halaman detail layanan.
 function Preview({ service, index }) {
   const image = service.hero_image || service.thumbnail;
   const price = formatPrice(service.starting_price);
@@ -37,7 +34,7 @@ function Preview({ service, index }) {
           src={image}
           alt={service.title}
           loading="lazy"
-          className="animate-in fade-in absolute inset-0 h-full w-full object-cover duration-300 transition-transform group-hover:scale-105"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
       ) : (
         <>
@@ -71,7 +68,6 @@ function Preview({ service, index }) {
   );
 }
 
-/* --------------------------------- Section -------------------------------- */
 export default function Services() {
   const { services = [] } = useContent();
   const [active, setActive] = useState(0);

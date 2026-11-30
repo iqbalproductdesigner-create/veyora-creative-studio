@@ -138,9 +138,7 @@ export default function ServiceDetail() {
       <Navbar />
 
       <main className="pb-28 pt-24 md:pt-28 lg:pb-16">
-        {/* ================= HERO HEADER ================= */}
         <section className="veyora-container">
-          {/* Top Breadcrumb Bar */}
           <div className="flex items-center justify-between gap-4">
             <Link
               to="/#services"
@@ -157,13 +155,11 @@ export default function ServiceDetail() {
             )}
           </div>
 
-          {/* Detail Layanan Pill */}
           <div className="mt-7 inline-flex items-center gap-2.5 rounded-full border border-[#1D292E] bg-[#0D1317] px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#8A979E]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#C8F53D]" />
             Detail Layanan
           </div>
 
-          {/* Title & Starting Price Row */}
           <div className="mt-5 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div>
               <h1 className="text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.03] tracking-[-0.04em] text-white">
@@ -202,12 +198,9 @@ export default function ServiceDetail() {
           </div>
         </section>
 
-        {/* ================= 2-COLUMN CONTENT & STICKY ORDER SUMMARY ================= */}
         <section className="veyora-container mt-10 lg:mt-12">
           <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_23.5rem] lg:gap-12">
-            {/* LEFT COLUMN */}
             <div className="min-w-0 space-y-12 lg:space-y-16">
-              {/* 01 / GAMBAR LAYANAN */}
               <div>
                 <div className="relative overflow-hidden rounded-3xl border border-[#1B252A] bg-[#0D1317]">
                   {heroImage ? (
@@ -231,7 +224,6 @@ export default function ServiceDetail() {
                 </div>
               </div>
 
-              {/* ORDER SUMMARY ON MOBILE (Placed right below hero image as in mobile design) */}
               <div className="lg:hidden">
                 <ServiceOrderSummary
                   service={service}
@@ -239,7 +231,6 @@ export default function ServiceDetail() {
                 />
               </div>
 
-              {/* 01 TENTANG LAYANAN & 02 MANFAAT CARDS */}
               {(service.full_description || service.benefits?.length > 0) && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   {service.full_description && (
@@ -283,7 +274,6 @@ export default function ServiceDetail() {
                 </div>
               )}
 
-              {/* ALUR KERJA */}
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#C8F53D]">
                   Alur Kerja
@@ -295,7 +285,6 @@ export default function ServiceDetail() {
                   </span>
                 </h2>
 
-                {/* Mobile Stacked Cards */}
                 <div className="mt-6 space-y-3.5 lg:hidden">
                   {PROCESS_STEPS.map((step) => (
                     <div
@@ -315,7 +304,6 @@ export default function ServiceDetail() {
                   ))}
                 </div>
 
-                {/* Desktop 4-Column Row */}
                 <div className="mt-8 hidden grid-cols-4 gap-6 lg:grid">
                   {PROCESS_STEPS.map((step) => (
                     <div
@@ -336,7 +324,6 @@ export default function ServiceDetail() {
                 </div>
               </div>
 
-              {/* KARYA TERKAIT */}
               {relatedPortfolio.length > 0 && (
                 <div>
                   <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#C8F53D]">
@@ -414,7 +401,6 @@ export default function ServiceDetail() {
                 </div>
               )}
 
-              {/* FAQ (Jika ada di CMS) */}
               {service.faqs?.length > 0 && (
                 <div>
                   <h2 className="mb-5 text-2xl font-semibold tracking-tight text-white">
@@ -440,7 +426,6 @@ export default function ServiceDetail() {
               )}
             </div>
 
-            {/* RIGHT COLUMN (DESKTOP STICKY ORDER SUMMARY) */}
             <div className="hidden self-start lg:sticky lg:top-24 lg:block">
               <ServiceOrderSummary
                 service={service}
@@ -450,7 +435,6 @@ export default function ServiceDetail() {
           </div>
         </section>
 
-        {/* ================= BOTTOM CTA BANNER ================= */}
         <section className="veyora-container mt-20 border-t border-[#162025] pt-16 lg:mt-28 lg:pt-20">
           <motion.div
             variants={stagger}

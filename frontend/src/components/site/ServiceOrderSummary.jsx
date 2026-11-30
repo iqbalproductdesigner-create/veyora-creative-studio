@@ -51,7 +51,6 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
   return (
     <>
       <div id="order-summary" className="scroll-mt-28">
-        {/* Main Order Card */}
         <div
           data-testid="order-summary-card"
           className="rounded-3xl border border-[#1B252A] bg-[#0D1317] p-6 sm:p-7"
@@ -63,7 +62,6 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
             Mulai dari yang kamu butuhkan.
           </h2>
 
-          {/* Package Selector Rows */}
           {packages.length > 0 && (
             <div className="mt-5 space-y-2">
               {packages.map((p, i) => {
@@ -94,7 +92,6 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
             </div>
           )}
 
-          {/* Selected Package Breakdown */}
           {pkg && (
             <motion.div
               key={pkgIndex}
@@ -103,7 +100,6 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
               transition={{ duration: 0.22 }}
               className="mt-6"
             >
-              {/* Desktop: Package Name + Price Row */}
               <div className="hidden items-baseline justify-between gap-3 lg:flex">
                 <span className="text-base font-semibold text-white">
                   {pkg.name}
@@ -113,7 +109,6 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
                 </span>
               </div>
 
-              {/* Mobile: Large Price */}
               <div className="lg:hidden">
                 <p className="text-3xl font-bold tracking-tight text-white">
                   {pkg.price}
@@ -128,7 +123,6 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
 
               <div className="my-5 border-t border-[#1A2429]" />
 
-              {/* Deliverables */}
               {(pkg.features || []).length > 0 && (
                 <div>
                   <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#6E7C82]">
@@ -153,7 +147,6 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
             </motion.div>
           )}
 
-          {/* Optional Add-ons */}
           {addons.length > 0 && (
             <div className="mt-6 border-t border-[#1A2429] pt-5">
               <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-[#6E7C82]">
@@ -204,7 +197,6 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
             </div>
           )}
 
-          {/* Estimated Time */}
           {service.estimated_time && (
             <div className="mt-5 border-t border-[#1A2429] pt-4">
               <div className="flex flex-col gap-1 lg:flex-row lg:items-center lg:justify-between">
@@ -218,7 +210,6 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
             </div>
           )}
 
-          {/* Desktop Total & Primary CTA */}
           <div className="mt-5 hidden border-t border-[#1A2429] pt-5 lg:block">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-xs text-[#7E8C92]">Estimasi total</span>
@@ -249,7 +240,6 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
           </p>
         </div>
 
-        {/* Helper Note Below Card */}
         <div className="mt-6 px-1">
           <p className="text-sm font-semibold text-white">
             Belum yakin pilih paket?
@@ -260,7 +250,7 @@ export default function ServiceOrderSummary({ service, whatsappNumber }) {
         </div>
       </div>
 
-      {/* ================= MOBILE FLOATING BOTTOM BAR (< lg) ================= */}
+      {/* Mobile Floating Bottom Bar */}
       <div
         data-testid="mobile-order-bar"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1A2429] bg-[#0B1014]/95 px-5 py-3.5 pb-[max(0.9rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"

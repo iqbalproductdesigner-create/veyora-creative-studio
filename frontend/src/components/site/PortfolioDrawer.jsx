@@ -209,7 +209,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
           className="fixed inset-0 z-[60] flex items-end justify-end overflow-hidden md:items-stretch"
           data-testid="portfolio-drawer"
         >
-          {/* Smooth Backdrop Fade */}
           <motion.button
             type="button"
             aria-label="Tutup detail portofolio"
@@ -221,7 +220,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
             onClick={() => onOpenChange(false)}
           />
 
-          {/* Drawer Sheet (Bottom sheet on mobile, Right slide-in on desktop) */}
           <motion.aside
             ref={drawerRef}
             role="dialog"
@@ -240,12 +238,10 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
             }}
             className="relative z-10 flex h-[92dvh] max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t border-[#1D292E] bg-[#0B1014] text-white shadow-[0_-20px_60px_rgba(0,0,0,0.75)] outline-none md:h-[100dvh] md:max-h-[100dvh] md:w-[min(38rem,52vw)] md:rounded-none md:border-l md:border-t-0 md:shadow-[-24px_0_80px_rgba(0,0,0,0.75)]"
           >
-            {/* Mobile Drag Handle Bar */}
             <div className="flex shrink-0 justify-center pt-2.5 pb-1 md:hidden">
               <span className="h-1 w-10 rounded-full bg-[#26333A]" />
             </div>
 
-            {/* Top Navigation Bar */}
             <div className="flex shrink-0 items-center justify-between gap-3 px-5 py-3.5 md:px-7 md:pt-6 md:pb-4">
               <div className="flex items-center gap-3">
                 {activeData.category && (
@@ -297,7 +293,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
               </div>
             </div>
 
-            {/* Scrollable Body */}
             <div
               ref={scrollContainerRef}
               data-lenis-prevent
@@ -308,7 +303,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
               style={{ WebkitOverflowScrolling: "touch" }}
               className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain px-5 pb-12 focus-visible:outline-none md:px-7"
             >
-              {/* Main Showcase Image */}
               {images.length > 0 && (
                 <div>
                   <div className="relative aspect-[1.28] w-full overflow-hidden rounded-2xl border border-[#1B252A] bg-[#11191D] md:aspect-[1.45]">
@@ -326,7 +320,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
                     )}
                   </div>
 
-                  {/* Thumbnail Strip */}
                   {images.length > 1 && (
                     <div className="mt-3 grid grid-cols-4 gap-2.5">
                       {images.slice(0, 8).map((image, index) => {
@@ -357,7 +350,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
                 </div>
               )}
 
-              {/* Title & Overview */}
               <div className="mt-6">
                 <h2
                   id="portfolio-drawer-title"
@@ -373,10 +365,8 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
                 )}
               </div>
 
-              {/* Project Metadata (Klien, Layanan, Durasi) */}
               {(clientName || serviceLabel || durationLabel) && (
                 <>
-                  {/* Mobile Card Layout */}
                   <div className="mt-6 space-y-3.5 rounded-2xl border border-[#182227] bg-[#0F151A] p-5 md:hidden">
                     {clientName && (
                       <div className="grid grid-cols-[5.5rem_1fr] items-baseline gap-2">
@@ -410,7 +400,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
                     )}
                   </div>
 
-                  {/* Desktop 3-Column Row */}
                   <div className="mt-7 hidden grid-cols-3 gap-4 border-y border-[#1A2429] py-5 md:grid">
                     {clientName && (
                       <div>
@@ -446,7 +435,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
                 </>
               )}
 
-              {/* Highlight Metric Card (if available in CMS) */}
               {(highlightStat || highlightDesc) && (
                 <div className="mt-6 flex flex-col justify-between gap-2.5 rounded-2xl border border-[#182227] bg-[#0F151A] p-5 sm:flex-row sm:items-center sm:gap-6">
                   {highlightStat && (
@@ -462,7 +450,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
                 </div>
               )}
 
-              {/* Case Study / Cerita Singkat */}
               {(storyBody || activeData.challenge || activeData.solution) && (
                 <div className="mt-7 space-y-5">
                   <div>
@@ -506,7 +493,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
                 </div>
               )}
 
-              {/* Deliverables / Yang Kami Kerjakan */}
               {Array.isArray(activeData.deliverables) &&
                 activeData.deliverables.length > 0 && (
                   <div className="mt-7">
@@ -530,7 +516,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
                   </div>
                 )}
 
-              {/* Secondary Bottom Showcase Image */}
               {secondaryShowcaseImage && (
                 <div className="mt-8 overflow-hidden rounded-2xl border border-[#1B252A] bg-[#11191D]">
                   <img
@@ -542,7 +527,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
                 </div>
               )}
 
-              {/* Footer Metadata Tag */}
               {footerMeta && (
                 <p className="mt-6 text-[10px] font-medium uppercase tracking-[0.18em] text-[#56646A]">
                   {footerMeta}
@@ -550,7 +534,6 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
               )}
             </div>
 
-            {/* Sticky Bottom CTA Bar */}
             <div className="shrink-0 border-t border-[#182227] bg-[#0E1418]/95 px-5 py-3.5 pb-[max(0.9rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:px-7 md:py-4">
               <p className="mb-2.5 text-[11px] text-[#7E8C92]">
                 Tertarik dengan proyek seperti ini?
