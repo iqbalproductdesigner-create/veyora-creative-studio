@@ -1,88 +1,88 @@
-import { Link } from "react-router-dom";
-import { Instagram, Linkedin, MessageCircle } from "lucide-react";
-import { useContent } from "../../context/ContentContext";
-import { waLink } from "../../lib/whatsapp";
+const HEAD = "font-['Outfit',sans-serif]";
+const BODY = "font-['DM_Sans',sans-serif]";
+
+// TODO: sesuaikan href dengan id section dan kontak yang sudah ada di project
+const COLUMNS = [
+  {
+    title: "NAVIGASI",
+    links: [
+      { label: "Home", href: "#" },
+      { label: "Layanan", href: "#layanan" },
+      { label: "Karya", href: "#portfolio" },
+      { label: "Proses", href: "#proses" },
+      { label: "FAQ", href: "#faq" },
+    ],
+  },
+  {
+    title: "LAYANAN",
+    links: [
+      { label: "Desain Kemasan", href: "#layanan" },
+      { label: "Logo & Identitas", href: "#layanan" },
+      { label: "Visual Marketplace", href: "#layanan" },
+      { label: "Konten Sosial Media", href: "#layanan" },
+      { label: "Siap Cetak & Digital", href: "#layanan" },
+    ],
+  },
+  {
+    title: "HUBUNGI KAMI",
+    links: [
+      { label: "WhatsApp", href: "https://wa.me/", external: true },
+      { label: "Instagram", href: "https://instagram.com/", external: true },
+      { label: "Email", href: "mailto:hello@example.com" },
+    ],
+  },
+];
 
 export default function Footer() {
-  const { settings, services } = useContent();
-  const social = settings?.social_links || {};
-
   return (
-    <footer id="contact" data-testid="footer" className="border-t border-[#1D292E] bg-[#080D10]">
-      <div className="veyora-container py-16 md:py-20">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.15fr_1.4fr_.8fr] md:gap-8 lg:gap-14">
-          <div className="md:col-span-1">
-            <div className="flex flex-col leading-none mb-5">
-              <span className="font-head font-bold text-xl tracking-[0.18em] text-white">VEYORA</span>
-              <span className="font-body text-[10px] uppercase tracking-[0.35em] text-[#8A979E] mt-1">
-                Creative Studio
-              </span>
+    <footer className="bg-[#080D10]">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-12 px-5 pb-8 pt-16 sm:px-8 lg:gap-16 lg:p-[72px]">
+        <div className="flex flex-col gap-12 lg:flex-row lg:justify-between">
+          <div className="flex max-w-[360px] flex-col gap-5">
+            <div className="flex flex-col gap-[3px] whitespace-nowrap">
+              <p className={`${HEAD} text-2xl font-semibold tracking-[0.22em] text-[#F3F6F4]`}>VEYORA</p>
+              <p className={`${BODY} text-[10px] tracking-[0.34em] text-[#8A979E]`}>CREATIVE STUDIO</p>
             </div>
-            <p className="font-body text-sm text-[#8A979E] leading-relaxed max-w-xs">
-              {settings?.footer_info}
+            <p className={`${BODY} max-w-[320px] text-[15px] leading-6 text-[#8A979E]`}>
+              Partner kreatif untuk UMKM dan brand lokal: kemasan, logo, dan visual yang menumbuhkan kepercayaan
+              pelanggan.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-5">
-            <div>
-              <h4 className="font-head text-white text-sm mb-5 uppercase tracking-wider">Navigasi</h4>
-              <ul className="space-y-3 font-body text-sm text-[#8A979E]">
-                <li><Link to="/" className="hover:text-[#C8F53D] transition-colors">Beranda</Link></li>
-                <li><Link to="/#services" className="hover:text-[#C8F53D] transition-colors">Layanan</Link></li>
-                <li><Link to="/#portfolio" className="hover:text-[#C8F53D] transition-colors">Portofolio</Link></li>
-                <li><Link to="/#faq" className="hover:text-[#C8F53D] transition-colors">FAQ</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-head text-white text-sm mb-5 uppercase tracking-wider">Layanan</h4>
-              <ul className="space-y-3 font-body text-sm text-[#8A979E]">
-              {(services || []).slice(0, 5).map((s) => (
-                <li key={s.id}>
-                  <Link to={`/services/${s.slug}`} className="hover:text-[#C8F53D] transition-colors">
-                    {s.title}
-                  </Link>
-                </li>
-              ))}
-              </ul>
-            </div>
-          </div>
-          <div>
-            <h4 className="font-head text-white text-sm mb-5 uppercase tracking-wider">Hubungi Kami</h4>
-            <a
-              href={waLink(settings?.whatsapp_number)}
-              target="_blank"
-              rel="noreferrer"
-              data-testid="footer-whatsapp"
-              className="inline-flex items-center gap-2 font-body text-sm text-white hover:text-[#DCE5E7] transition-colors mb-5"
-            >
-              <MessageCircle className="w-4 h-4" /> +{settings?.whatsapp_number}
-            </a>
-            <div className="flex items-center gap-3 mt-2">
-              {social.instagram && (
-                <a href={social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"
-                   className="w-10 h-10 rounded-full border border-[#1D292E] grid place-items-center text-[#8A979E] hover:text-white hover:border-[#3a3e45] transition-colors">
-                  <Instagram className="w-4 h-4" />
-                </a>
-              )}
-              {social.linkedin && (
-                <a href={social.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"
-                   className="w-10 h-10 rounded-full border border-[#1D292E] grid place-items-center text-[#8A979E] hover:text-white hover:border-[#3a3e45] transition-colors">
-                  <Linkedin className="w-4 h-4" />
-                </a>
-              )}
-            </div>
-          </div>
+          <nav
+            aria-label="Footer"
+            className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:flex lg:gap-12"
+          >
+            {COLUMNS.map((col) => (
+              <div key={col.title} className={`${BODY} flex flex-col gap-[18px] lg:w-[200px]`}>
+                <p className="text-xs font-medium tracking-[0.14em] text-[#4B5860]">{col.title}</p>
+                {col.links.map((l) => (
+                  <a
+                    key={l.label}
+                    href={l.href}
+                    {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="text-[15px] font-medium text-[#8A979E] transition-colors hover:text-[#F3F6F4]"
+                  >
+                    {l.label}
+                  </a>
+                ))}
+              </div>
+            ))}
+          </nav>
         </div>
 
-        <div aria-hidden="true" className="mt-20 overflow-hidden whitespace-nowrap font-head text-[clamp(4rem,17vw,15rem)] font-semibold leading-[.72] tracking-[-.09em] text-[#11191D]">VEYORA</div>
+        <div
+          aria-hidden="true"
+          className={`${HEAD} h-[0.62em] w-full select-none overflow-hidden whitespace-nowrap text-[length:clamp(56px,23vw,352px)] font-semibold leading-none tracking-[-0.04em] text-[#141C21]`}
+        >
+          VEYORA
+        </div>
 
-        <div className="mt-10 border-t border-[#1D292E] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="font-body text-xs text-[#8A979E]">
-            © {new Date().getFullYear()} {settings?.business_name}. Semua hak dilindungi.
-          </p>
-          <p className="font-body text-xs text-[#8A979E]">
-            Dibuat dengan sepenuh hati untuk brand lokal.
-          </p>
+        <div
+          className={`${BODY} flex flex-col gap-2 text-[13px] text-[#4B5860] sm:flex-row sm:items-center sm:justify-between`}
+        >
+          <p>© 2026 Veyora Creative Studio. Semua hak dilindungi.</p>
+          <p>Dibuat dengan sepenuh hati untuk brand lokal.</p>
         </div>
       </div>
     </footer>
