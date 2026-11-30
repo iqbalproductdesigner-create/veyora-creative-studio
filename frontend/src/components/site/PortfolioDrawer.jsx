@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -75,16 +75,19 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
     );
   }, [activeData, portfolio]);
 
-  const handleNavigateProject = (direction) => {
-    if (portfolio.length <= 1 || currentIndex === -1) return;
-    const nextIndex =
-      (currentIndex + direction + portfolio.length) % portfolio.length;
-    setCurrentItem(portfolio[nextIndex]);
-    setActiveImage(0);
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0;
-    }
-  };
+  const handleNavigateProject = useCallback(
+    (direction) => {
+      if (portfolio.length <= 1 || currentIndex === -1) return;
+      const nextIndex =
+        (currentIndex + direction + portfolio.length) % portfolio.length;
+      setCurrentItem(portfolio[nextIndex]);
+      setActiveImage(0);
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop = 0;
+      }
+    },
+    [portfolio, currentIndex]
+  );
 
   useEffect(() => {
     if (!open) return undefined;
@@ -128,7 +131,7 @@ export default function PortfolioDrawer({ item, open, onOpenChange }) {
       document.removeEventListener("keydown", onKeyDown);
       previousFocus?.focus?.();
     };
-  }, [open, onOpenChange, currentIndex, portfolio.length]);
+  }, [open, onOpenChange, handleNavigateProject, portfolio.length]);
 
   const title = activeData?.project_name || activeData?.title || "";
   const relatedSlugs = [
