@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Veyora Creative Studio — Brand Color Tokens (Single Source of Truth)
+   Ubah nilai variabel di bawah ini untuk mengganti palet warna brand
+   di seluruh aplikasi secara serentak.
+   ========================================================================== */
+
+:root {
+  /* Core Brand Tokens */
+  --brand-primary: #0B0B0D;
+  --brand-primary-hover: #1F242D;
+  --brand-accent: #5E6771;
+
+  /* Surface & Border Tokens */
+  --surface-base: #FFFFFF;
+  --surface-muted: #F6F7F9;
+  --border-subtle: #E4E7EC;
+
+  /* Typography Tokens */
+  --text-primary: #0B0B0D;
+  --text-secondary: #475467;
+
+  /* Dark Footer / Inverted Surface Tokens */
+  --surface-dark: var(--brand-primary);
+  --surface-dark-elevated: #14161A;
+  --border-dark: #252931;
+  --text-on-dark: #FFFFFF;
+  --text-on-dark-secondary: #A6B0BD;
+}
