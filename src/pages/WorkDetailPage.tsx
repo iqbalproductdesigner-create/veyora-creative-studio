@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,12 +31,33 @@ import { useCms } from '../context/CmsContext';
 import { buildGeneralWhatsAppUrl } from '../utils/checkoutLinks';
 import { usePageMeta } from '../hooks/usePageMeta';
 
+const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
 export function WorkDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { works, services } = useCms();
   const work = works.find((item) => item.id === id);
   const [imgError, setImgError] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
+
+  // Deterministic window scrollY (0px -> 420px) so initial load ALWAYS starts wide & full-bleed
+  const { scrollY } = useScroll();
+  const smoothScrollY = useSpring(scrollY, {
+    stiffness: 85,
+    damping: 24,
+    mass: 0.35,
+    restDelta: 0.001,
+  });
+
+  const previewScale = useTransform(smoothScrollY, [0, 420], [1.16, 1], {
+    ease: easeOutCubic,
+  });
+  const previewRadius = useTransform(smoothScrollY, [0, 420], [4, 20], {
+    ease: easeOutCubic,
+  });
+  const innerImgScale = useTransform(smoothScrollY, [0, 420], [1.06, 1], {
+    ease: easeOutCubic,
+  });
 
   useEffect(() => {
     setImgError(false);
@@ -146,23 +173,35 @@ export function WorkDetailPage() {
             </FadeIn>
           </div>
 
-          {/* ===================== 2. MAIN FRAMED PREVIEW ===================== */}
-          <FadeIn delay={0.18} className="mt-10 lg:mt-14">
-            <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface-muted p-3 sm:p-5">
+          {/* ===================== 2. FULL-BLEED TO FRAMED HERO PREVIEW (SCROLL-LINKED) ===================== */}
+          <div className="mt-10 lg:mt-14">
+            <motion.div
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : {
+                      scale: previewScale,
+                      borderRadius: previewRadius,
+                      transformOrigin: 'top center',
+                    }
+              }
+              className="overflow-hidden rounded-2xl border border-border-subtle bg-surface-muted p-2.5 shadow-[0_20px_60px_rgba(11,11,13,0.08)] sm:p-4 will-change-transform"
+            >
               <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-base">
                 {hasPreviewImage ? (
-                  <img
+                  <motion.img
                     src={work.previewImage}
                     alt={`Tampilan utama proyek ${work.title}`}
                     onError={() => setImgError(true)}
-                    className="h-full w-full object-cover object-top"
+                    style={prefersReducedMotion ? undefined : { scale: innerImgScale }}
+                    className="h-full w-full object-cover object-top will-change-transform"
                   />
                 ) : (
                   <CodedCmsPreview />
                 )}
               </div>
-            </div>
-          </FadeIn>
+            </motion.div>
+          </div>
 
           {/* ===================== 3. 4-COLUMN METADATA BAR ===================== */}
           <dl className="mt-10 grid grid-cols-2 gap-6 border-y border-border-subtle py-6 sm:grid-cols-4 lg:mt-12">
