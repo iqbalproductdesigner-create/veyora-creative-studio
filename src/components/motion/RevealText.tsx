@@ -1,7 +1,8 @@
 import { useRef, type ReactNode } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { EDITORIAL_EASE, MOTION_DURATION } from '../../lib/motion';
 
-export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export { EDITORIAL_EASE };
 
 interface RevealTextProps {
   children: ReactNode;
@@ -26,7 +27,7 @@ export function RevealText({
         className="block"
         initial={{ y: '100%', opacity: 0 }}
         animate={shouldReveal ? { y: '0%', opacity: 1 } : { y: '100%', opacity: 0 }}
-        transition={{ duration: 0.72, delay, ease: EDITORIAL_EASE }}
+        transition={{ duration: MOTION_DURATION.editorial, delay, ease: EDITORIAL_EASE }}
       >
         {children}
       </motion.span>

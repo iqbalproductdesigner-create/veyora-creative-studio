@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useScroll, useTransform } from 'framer-motion';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
+import { BottomEdgeBlur } from '../components/layout/BottomEdgeBlur';
 import { HeroSection } from '../components/home/HeroSection';
 import { AboutSection } from '../components/home/AboutSection';
 import { SelectedWorksSection } from '../components/home/SelectedWorksSection';
@@ -12,6 +14,24 @@ import { usePageMeta } from '../hooks/usePageMeta';
 
 export function HomePage() {
   const location = useLocation();
+
+  // Transition 1: Rising Horizon Dome (About Dark -> SelectedWorks Light)
+  const worksBoundaryRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: worksStageProgress } = useScroll({
+    target: worksBoundaryRef,
+    offset: ['start 0.92', 'start 0.25'],
+  });
+  const aboutRecedeScale = useTransform(worksStageProgress, [0.15, 1], [1, 0.96]);
+  const aboutRecedeOpacity = useTransform(worksStageProgress, [0.25, 1], [1, 0.5]);
+
+  // Transition 2: Rising Horizon Dome (FAQ Light -> Footer Dark)
+  const footerBoundaryRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: footerStageProgress } = useScroll({
+    target: footerBoundaryRef,
+    offset: ['start 0.92', 'start 0.32'],
+  });
+  const faqRecedeScale = useTransform(footerStageProgress, [0.15, 1], [1, 0.96]);
+  const faqRecedeOpacity = useTransform(footerStageProgress, [0.25, 1], [1, 0.55]);
 
   usePageMeta({
     title: 'Veyora Creative Studio — Digital Product & Web Studio Sukabumi',
@@ -36,13 +56,29 @@ export function HomePage() {
       <Navbar transparentOverDark />
       <main>
         <HeroSection />
-        <AboutSection />
-        <SelectedWorksSection />
+
+        <AboutSection
+          contentScale={aboutRecedeScale}
+          contentOpacity={aboutRecedeOpacity}
+        />
+
+        <div ref={worksBoundaryRef}>
+          <SelectedWorksSection stageProgress={worksStageProgress} />
+        </div>
+
         <ServicesSection />
         <ProcessSection />
-        <FaqSection />
+
+        <FaqSection
+          contentScale={faqRecedeScale}
+          contentOpacity={faqRecedeOpacity}
+        />
+
+        <div ref={footerBoundaryRef}>
+          <Footer stageProgress={footerStageProgress} />
+        </div>
       </main>
-      <Footer />
+      <BottomEdgeBlur />
     </div>
   );
 }

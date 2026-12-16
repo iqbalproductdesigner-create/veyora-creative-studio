@@ -1,7 +1,9 @@
+import { useRef } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { FadeIn } from '../motion/FadeIn';
-import { EDITORIAL_EASE, RevealText } from '../motion/RevealText';
+import { EDITORIAL_EASE, MOTION_DURATION } from '../../lib/motion';
+import { RevealText } from '../motion/RevealText';
 
 const CREDIBILITY_STRIP = [
   { label: 'Pengalaman', value: '4+ Tahun Product & Enterprise UI/UX' },
@@ -11,16 +13,37 @@ const CREDIBILITY_STRIP = [
 ];
 
 export function HeroSection() {
+  const heroRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+
+  const bgY = useTransform(scrollYProgress, [0, 1], [0, 84]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.2]);
+
   return (
-    <section className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-surface-dark text-text-on-dark">
-      {/* Architectural Monochrome-Slate Atmospheric Backdrop */}
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+    <section
+      ref={heroRef}
+      data-nav-theme="dark"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden bg-surface-dark text-text-on-dark"
+    >
+      {/* Architectural Monochrome-Slate Atmospheric Backdrop with Scroll Parallax */}
+      <motion.div
+        className="pointer-events-none absolute inset-0 will-change-transform"
+        style={prefersReducedMotion ? undefined : { y: bgY, scale: bgScale }}
+        aria-hidden="true"
+      >
         <motion.img
           src="/hero-atmosphere.jpg"
           alt=""
-          initial={{ scale: 1.04, opacity: 0.75 }}
+          initial={{ scale: 1.05, opacity: 0.72 }}
           animate={{ scale: 1, opacity: 0.92 }}
-          transition={{ duration: 1.1, ease: EDITORIAL_EASE }}
+          transition={{ duration: MOTION_DURATION.slow, ease: EDITORIAL_EASE }}
           className="h-full w-full object-cover object-center"
         />
         {/* Tonal Vignette ensuring crisp >10:1 text contrast on lower & top edges */}
@@ -31,20 +54,26 @@ export function HeroSection() {
               'linear-gradient(180deg, rgba(11,11,13,0.72) 0%, rgba(11,11,13,0.22) 38%, rgba(11,11,13,0.82) 74%, rgba(11,11,13,0.98) 100%)',
           }}
         />
-      </div>
+      </motion.div>
 
       {/* Top Spacer for Fixed Transparent Navbar + Subtle Eyebrow */}
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-24 sm:px-6 lg:px-8 lg:pt-28">
+      <motion.div
+        style={prefersReducedMotion ? undefined : { opacity: contentOpacity }}
+        className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-24 sm:px-6 lg:px-8 lg:pt-28"
+      >
         <FadeIn y={10}>
           <div className="inline-flex items-center gap-2.5 text-xs font-medium text-text-on-dark-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-accent" aria-hidden="true" />
             <span>Digital Product &amp; Web Studio · Sukabumi</span>
           </div>
         </FadeIn>
-      </div>
+      </motion.div>
 
-      {/* Bottom-Anchored Editorial Composition (ala .OPTIMAL) */}
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-8 pt-24 sm:px-6 sm:pt-32 lg:px-8 lg:pb-10">
+      {/* Bottom-Anchored Editorial Composition */}
+      <motion.div
+        style={prefersReducedMotion ? undefined : { y: contentY, opacity: contentOpacity }}
+        className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-8 pt-24 sm:px-6 sm:pt-32 lg:px-8 lg:pb-10 will-change-transform"
+      >
         <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Bottom-Left: Punchy 2-Line Headline + Short Subheadline */}
           <div className="lg:col-span-7">
@@ -66,7 +95,7 @@ export function HeroSection() {
             <div className="inline-flex w-full flex-col overflow-hidden rounded-lg border border-white/15 sm:w-fit sm:flex-row">
               <a
                 href="#karya"
-                className="group inline-flex h-13 items-center justify-center gap-2 whitespace-nowrap bg-surface-dark-elevated/90 px-6 text-sm font-medium text-text-on-dark backdrop-blur-sm transition-colors duration-200 hover:bg-brand-primary-hover"
+                className="group inline-flex h-13 items-center justify-center gap-2 whitespace-nowrap bg-surface-dark-elevated/90 px-6 text-sm font-medium text-text-on-dark backdrop-blur-sm transition-colors duration-200 hover:bg-brand-primary-hover active:scale-[0.99]"
               >
                 <span>Lihat Karya</span>
                 <ArrowDownRight
@@ -77,7 +106,7 @@ export function HeroSection() {
               </a>
               <a
                 href="#layanan"
-                className="group inline-flex h-13 items-center justify-center gap-2 whitespace-nowrap bg-surface-base px-6 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-surface-muted"
+                className="group inline-flex h-13 items-center justify-center gap-2 whitespace-nowrap bg-surface-base px-6 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-surface-muted active:scale-[0.99]"
               >
                 <span>Lihat Layanan &amp; Paket</span>
                 <ArrowUpRight
@@ -105,7 +134,7 @@ export function HeroSection() {
             </dl>
           </div>
         </FadeIn>
-      </div>
+      </motion.div>
     </section>
   );
 }

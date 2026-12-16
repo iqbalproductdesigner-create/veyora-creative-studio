@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { EDITORIAL_EASE } from './RevealText';
+import { EDITORIAL_EASE, MOTION_DURATION, MOTION_VIEWPORT } from '../../lib/motion';
 
 interface FadeInProps {
   children: ReactNode;
@@ -15,8 +15,8 @@ export function FadeIn({ children, delay = 0, y = 18, className = '' }: FadeInPr
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.7, delay, ease: EDITORIAL_EASE }}
+      viewport={MOTION_VIEWPORT}
+      transition={{ duration: MOTION_DURATION.editorial, delay, ease: EDITORIAL_EASE }}
     >
       {children}
     </motion.div>

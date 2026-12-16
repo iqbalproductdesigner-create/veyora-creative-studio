@@ -55,3 +55,27 @@ export function buildGeneralWhatsAppUrl(context?: string): string {
     : 'Halo Veyora Creative Studio, saya ingin mendiskusikan kebutuhan website / produk digital untuk bisnis saya.';
   return `${STUDIO.contact.whatsappUrl}?text=${encodeURIComponent(text)}`;
 }
+
+export function buildOfflineConsultationWhatsAppUrl(params?: {
+  city?: string;
+  requestCode?: string;
+  dateLabel?: string;
+  timeSlot?: string;
+}): string {
+  if (params?.requestCode) {
+    const lines = [
+      'Halo Veyora Creative Studio,',
+      '',
+      `Saya baru saja mengajukan jadwal konsultasi offline dengan kode *${params.requestCode}*:`,
+      `- Kota: ${params.city ?? '-'}`,
+      `- Jadwal: ${params.dateLabel ?? '-'} pukul ${params.timeSlot ?? '-'} WIB`,
+      '',
+      'Mohon konfirmasi ketersediaannya ya. Terima kasih.',
+    ];
+    return `${STUDIO.contact.whatsappUrl}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  const cityPart = params?.city ? ` di area ${params.city}` : '';
+  const text = `Halo Veyora Creative Studio, saya ingin menjadwalkan konsultasi offline (tatap muka)${cityPart}. Mohon info jadwal yang tersedia.`;
+  return `${STUDIO.contact.whatsappUrl}?text=${encodeURIComponent(text)}`;
+}

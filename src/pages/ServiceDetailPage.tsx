@@ -2,16 +2,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
+import { BottomEdgeBlur } from '../components/layout/BottomEdgeBlur';
 import { ServiceSwitcher } from '../components/service/ServiceSwitcher';
-import { ServiceOverview } from '../components/service/ServiceOverview';
+import { RelevantWorksSection, ServiceOverview } from '../components/service/ServiceOverview';
 import { CheckoutCard } from '../components/service/CheckoutCard';
 import { MobileCheckoutBar } from '../components/service/MobileCheckoutBar';
-import { getServiceBySlug } from '../data/services';
+import { useCms } from '../context/CmsContext';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ServiceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const service = getServiceBySlug(slug);
+  const { services } = useCms();
+  const service = services.find((item) => item.slug === slug);
 
   const [activeTierId, setActiveTierId] = useState<string>(service?.tiers[0]?.id ?? 'starter');
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
@@ -61,14 +63,20 @@ export function ServiceDetailPage() {
       <Navbar />
       <ServiceSwitcher currentService={service} />
 
-      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column (~60%) */}
+          {/* Left Column (~58%) */}
           <div className="lg:col-span-7">
-            <ServiceOverview service={service} />
+            <ServiceOverview
+              service={service}
+              activeTierId={activeTier.id}
+            />
+            <div className="mt-12 hidden lg:block">
+              <RelevantWorksSection service={service} />
+            </div>
           </div>
 
-          {/* Right Column (~40% — Sticky Desktop Checkout Card) */}
+          {/* Right Column (~42% — On mobile appears BEFORE Relevant Case Studies) */}
           <aside
             aria-label="Konfigurator dan Checkout Paket"
             className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start"
@@ -85,9 +93,15 @@ export function ServiceDetailPage() {
             />
           </aside>
         </div>
+
+        {/* Mobile Only: Relevant Case Studies AFTER Checkout & CTA */}
+        <div className="mt-12 lg:hidden">
+          <RelevantWorksSection service={service} />
+        </div>
       </main>
 
       <Footer compactCta />
+      <BottomEdgeBlur />
 
       {/* Mobile Floating Bottom Bar + Configurator Sheet */}
       <MobileCheckoutBar

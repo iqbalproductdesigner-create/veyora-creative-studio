@@ -3,6 +3,7 @@ export interface ProcessStep {
   title: string;
   duration: string;
   description: string;
+  tags: string[];
 }
 
 export interface FaqItem {
@@ -16,7 +17,11 @@ export const STUDIO = {
   wordmark: 'VEYORA',
   tagline: 'Digital Product & Web Studio',
   location: 'Sukabumi, Jawa Barat',
-  serviceArea: 'Melayani klien lokal Sukabumi & remote seluruh Indonesia',
+  serviceArea: 'Konsultasi offline (Sukabumi, Cimahi, Bandung, Garut) & remote seluruh Indonesia',
+  offlineConsultation: {
+    cities: ['Sukabumi', 'Cimahi', 'Bandung', 'Garut'] as const,
+    availabilityNote: 'Berdasarkan janji temu (by appointment)',
+  },
   contact: {
     whatsappDisplay: '085177881357',
     whatsappNumber: '6285177881357',
@@ -53,6 +58,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     duration: '1–2 hari',
     description:
       'Memetakan tujuan bisnis, profil audiens, alur operasional, dan ruang lingkup proyek secara transparan sebelum menyentuh visual.',
+    tags: ['Kebutuhan', 'Riset Audiens', 'Target'],
   },
   {
     number: '02',
@@ -60,6 +66,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     duration: '1–2 hari',
     description:
       'Menyusun arsitektur informasi, alur pengguna, dan hierarki konten agar pengunjung langsung memahami nilai produk dan langkah selanjutnya.',
+    tags: ['Ruang Lingkup', 'Timeline', 'Arsitektur'],
   },
   {
     number: '03',
@@ -67,6 +74,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     duration: '2–5 hari',
     description:
       'Merancang antarmuka responsif di Figma dengan sistem komponen konsisten, keterbacaan tinggi, dan penyesuaian pada karakter brand Anda.',
+    tags: ['Wireframing', 'UI Design', 'Feedback Loop'],
   },
   {
     number: '04',
@@ -74,6 +82,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     duration: '3–10 hari',
     description:
       'Implementasi kode bersih, cepat diakses, responsif di semua layar, dilengkapi struktur heading semantik, Open Graph, serta Basic & Local SEO.',
+    tags: ['Clean Code', 'Responsif', 'Local SEO'],
   },
   {
     number: '05',
@@ -81,6 +90,7 @@ export const PROCESS_STEPS: ProcessStep[] = [
     duration: '1–2 hari',
     description:
       'Pengujian lintas perangkat, publikasi ke server produksi, serta serah terima akses penuh beserta panduan penggunaan yang ringkas.',
+    tags: ['Pengujian', 'Deploy', 'Serah Terima'],
   },
 ];
 
@@ -111,9 +121,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'remote',
-    question: 'Apakah melayani klien di luar Sukabumi?',
+    question: 'Apakah bisa konsultasi offline (tatap muka) atau melayani klien di luar kota?',
     answer:
-      'Tentu. Meskipun studio berbasis di Sukabumi, Jawa Barat, sebagian besar proyek kami dikerjakan secara remote untuk klien di berbagai kota di Indonesia. Komunikasi berjalan terstruktur melalui WhatsApp, Google Meet, dan preview berkala di Figma maupun tautan staging.',
+      'Bisa keduanya. Untuk konsultasi offline (tatap muka), kami melayani berdasarkan janji temu di 4 kota Jawa Barat: Sukabumi, Cimahi, Bandung, dan Garut—jadwal kosongnya bisa langsung dilihat dan diajukan melalui halaman Konsultasi Offline. Di luar area tersebut, kami melayani klien secara remote di seluruh Indonesia via WhatsApp, Google Meet, dan preview berkala di Figma/staging.',
   },
   {
     id: 'mulai',

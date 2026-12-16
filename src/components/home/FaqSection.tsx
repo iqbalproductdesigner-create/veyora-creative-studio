@@ -1,42 +1,85 @@
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, type MotionValue } from 'framer-motion';
 import { Plus } from 'lucide-react';
-import { FAQ_ITEMS } from '../../data/studio';
+import { useCms } from '../../context/CmsContext';
+import {
+  EDITORIAL_EASE,
+  MOTION_DURATION,
+  MOTION_STAGGER,
+  MOTION_VIEWPORT,
+} from '../../lib/motion';
 import { FadeIn } from '../motion/FadeIn';
-import { EDITORIAL_EASE, RevealText } from '../motion/RevealText';
+import { RevealText } from '../motion/RevealText';
 
-export function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
+interface FaqSectionProps {
+  contentOpacity?: MotionValue<number>;
+  contentScale?: MotionValue<number>;
+  contentY?: MotionValue<number>;
+}
+
+export function FaqSection({
+  contentOpacity,
+  contentScale,
+  contentY,
+}: FaqSectionProps = {}) {
+  const { faqItems } = useCms();
+  const [openId, setOpenId] = useState<string | null>(faqItems[0]?.id ?? null);
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));
   };
 
   return (
-    <section id="faq" className="scroll-mt-20 border-b border-border-subtle bg-surface-muted">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <section id="faq" data-nav-theme="light" className="scroll-mt-20 bg-surface-muted">
+      <motion.div
+        style={
+          prefersReducedMotion || (!contentOpacity && !contentScale && !contentY)
+            ? undefined
+            : {
+                opacity: contentOpacity,
+                scale: contentScale,
+                y: contentY,
+                transformOrigin: 'center bottom',
+              }
+        }
+        className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28 will-change-transform"
+      >
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left Header */}
           <div className="lg:col-span-4">
             <FadeIn>
-              <p className="font-mono text-xs text-brand-accent">05 · Pertanyaan Umum</p>
-              <h2 className="mt-3 text-3xl font-medium tracking-[-0.025em] text-text-primary sm:text-4xl">
+              <p className="inline-flex items-center rounded-full border border-border-subtle bg-surface-base px-3 py-1 font-mono text-xs text-brand-accent">
+                05 · Pertanyaan Umum
+              </p>
+              <h2 className="mt-4 text-3xl font-medium tracking-[-0.025em] text-text-primary sm:text-4xl">
                 <RevealText>Hal yang sering ditanyakan</RevealText>
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-text-secondary">
+              <p className="mt-4 text-sm leading-[1.5] text-text-secondary">
                 Jawaban singkat mengenai durasi pengerjaan, sistem pembayaran, kepemilikan aset,
                 dan mekanisme kolaborasi bersama Veyora.
               </p>
             </FadeIn>
           </div>
 
-          {/* Right Accordion */}
+          {/* Right Accordion with Staggered Row Entrance */}
           <div className="lg:col-span-8">
-            <div className="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface-base">
-              {FAQ_ITEMS.map((item) => {
+            <div className="divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface-base">
+              {faqItems.map((item, idx) => {
                 const isOpen = openId === item.id;
                 return (
-                  <div key={item.id} className="px-5 sm:px-6">
+                  <motion.div
+                    key={item.id}
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={MOTION_VIEWPORT}
+                    transition={{
+                      duration: MOTION_DURATION.base,
+                      delay: prefersReducedMotion ? 0 : idx * MOTION_STAGGER.tight,
+                      ease: EDITORIAL_EASE,
+                    }}
+                    className="px-5 transition-colors duration-200 hover:bg-surface-muted/45 sm:px-6"
+                  >
                     <button
                       type="button"
                       onClick={() => toggleItem(item.id)}
@@ -48,8 +91,10 @@ export function FaqSection() {
                         {item.question}
                       </span>
                       <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-subtle text-brand-accent transition-transform duration-300 ${
-                          isOpen ? 'rotate-45 bg-surface-muted text-text-primary' : 'rotate-0'
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-subtle text-brand-accent transition-all duration-300 ${
+                          isOpen
+                            ? 'rotate-45 border-brand-primary bg-brand-primary text-text-on-dark'
+                            : 'rotate-0 bg-surface-base'
                         }`}
                       >
                         <Plus size={16} strokeWidth={1.5} />
@@ -66,19 +111,19 @@ export function FaqSection() {
                           transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
                           className="overflow-hidden"
                         >
-                          <p className="pb-6 pr-8 text-sm leading-relaxed text-text-secondary">
+                          <p className="pb-6 pr-8 text-sm leading-[1.55] text-text-secondary">
                             {item.answer}
                           </p>
                         </motion.div>
                       )}
                     </AnimatePresence>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

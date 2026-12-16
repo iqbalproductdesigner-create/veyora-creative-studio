@@ -1,22 +1,58 @@
 import { Link } from 'react-router-dom';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion';
 import { ArrowUpRight, Mail, MapPin, MessageCircle } from 'lucide-react';
-import { NAV_LINKS, STUDIO } from '../../data/studio';
-import { SERVICES } from '../../data/services';
+import { NAV_LINKS } from '../../data/studio';
+import { useCms } from '../../context/CmsContext';
 import { buildGeneralWhatsAppUrl } from '../../utils/checkoutLinks';
 import { FadeIn } from '../motion/FadeIn';
 
 interface FooterProps {
   compactCta?: boolean;
+  stageProgress?: MotionValue<number>;
 }
 
-export function Footer({ compactCta = false }: FooterProps) {
+export function Footer({ compactCta = false, stageProgress }: FooterProps) {
+  const { studio, services } = useCms();
+  const prefersReducedMotion = Boolean(useReducedMotion());
+  const shouldAnimateStage = Boolean(stageProgress) && !prefersReducedMotion;
+  const fallbackMotion = useMotionValue(1);
+  const activeStage = stageProgress ?? fallbackMotion;
+
+  const stageClipPath = useTransform(
+    activeStage,
+    [0, 1],
+    [
+      'polygon(0px 24px, 100% 160px, 100% 100%, 0px 100%)',
+      'polygon(0px 0px, 100% 0px, 100% 100%, 0px 100%)',
+    ]
+  );
+
   const whatsappHref = buildGeneralWhatsAppUrl();
-  const emailHref = `mailto:${STUDIO.contact.email}?subject=${encodeURIComponent(
-    'Diskusi Proyek — Veyora Creative Studio'
+  const emailHref = `mailto:${studio.contact.email}?subject=${encodeURIComponent(
+    `Diskusi Proyek — ${studio.name}`
   )}`;
 
   return (
-    <footer className="bg-surface-dark text-text-on-dark">
+    <footer
+      data-nav-theme="dark"
+      className={`relative text-text-on-dark ${
+        shouldAnimateStage ? 'bg-surface-muted' : 'bg-surface-dark'
+      }`}
+    >
+      {shouldAnimateStage && (
+        <motion.div
+          aria-hidden="true"
+          style={{ clipPath: stageClipPath }}
+          className="pointer-events-none absolute inset-0 z-0 bg-surface-dark will-change-[clip-path]"
+        />
+      )}
+      <div className="relative z-10">
       {/* Closing CTA Block */}
       {!compactCta && (
         <div className="border-b border-border-dark">
@@ -25,7 +61,7 @@ export function Footer({ compactCta = false }: FooterProps) {
               <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
                 <div className="lg:col-span-7">
                   <p className="mb-4 text-sm font-medium text-text-on-dark-secondary">
-                    Mulai Diskusi · {STUDIO.location}
+                    Mulai Diskusi · {studio.location}
                   </p>
                   <h2 className="text-3xl font-medium tracking-[-0.025em] text-text-on-dark sm:text-4xl lg:text-5xl lg:leading-[1.12]">
                     Punya Proyek atau Ingin Diskusi Dulu?
@@ -84,16 +120,17 @@ export function Footer({ compactCta = false }: FooterProps) {
                 />
               </span>
               <span className="text-[15px] font-semibold tracking-[0.14em] text-text-on-dark">
-                {STUDIO.wordmark}
+                {studio.wordmark}
               </span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-text-on-dark-secondary">
-              {STUDIO.name} — studio desain & pengembangan produk digital berbasis di {STUDIO.location}.
-              Membawa standar ketelitian desain sistem enterprise ke website bisnis dan UMKM.
+              {studio.name} — studio desain &amp; pengembangan produk digital berbasis di{' '}
+              {studio.location}. Membawa standar ketelitian desain sistem enterprise ke website
+              bisnis dan UMKM.
             </p>
             <div className="mt-5 inline-flex items-center gap-2 text-sm text-text-on-dark-secondary">
               <MapPin size={16} strokeWidth={1.5} className="shrink-0" />
-              <span>{STUDIO.serviceArea}</span>
+              <span>{studio.serviceArea}</span>
             </div>
           </div>
 
@@ -118,7 +155,7 @@ export function Footer({ compactCta = false }: FooterProps) {
           <div className="md:col-span-2">
             <h3 className="text-sm font-medium text-text-on-dark">Layanan</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-text-on-dark-secondary">
-              {SERVICES.map((service) => (
+              {services.map((service) => (
                 <li key={service.slug}>
                   <Link
                     to={`/layanan/${service.slug}`}
@@ -143,16 +180,16 @@ export function Footer({ compactCta = false }: FooterProps) {
                   className="inline-flex items-center gap-2 transition-colors duration-200 hover:text-text-on-dark"
                 >
                   <MessageCircle size={16} strokeWidth={1.5} className="shrink-0" />
-                  <span className="tabular-nums">{STUDIO.contact.whatsappDisplay}</span>
+                  <span className="tabular-nums">{studio.contact.whatsappDisplay}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href={`mailto:${STUDIO.contact.email}`}
+                  href={`mailto:${studio.contact.email}`}
                   className="inline-flex items-center gap-2 transition-colors duration-200 hover:text-text-on-dark"
                 >
                   <Mail size={16} strokeWidth={1.5} className="shrink-0" />
-                  <span>{STUDIO.contact.email}</span>
+                  <span>{studio.contact.email}</span>
                 </a>
               </li>
             </ul>
@@ -160,9 +197,10 @@ export function Footer({ compactCta = false }: FooterProps) {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-border-dark pt-6 text-xs text-text-on-dark-secondary sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {STUDIO.name}. Seluruh hak cipta dilindungi.</p>
-          <p>Dirancang & dikembangkan di {STUDIO.location}</p>
+          <p>© {new Date().getFullYear()} {studio.name}. Seluruh hak cipta dilindungi.</p>
+          <p>Dirancang &amp; dikembangkan di {studio.location}</p>
         </div>
+      </div>
       </div>
     </footer>
   );

@@ -8,34 +8,36 @@ import {
   type MotionValue,
 } from 'framer-motion';
 import { ArrowUpRight, MessageCircle, X } from 'lucide-react';
-import { STUDIO } from '../../data/studio';
+import { useCms } from '../../context/CmsContext';
 import { buildGeneralWhatsAppUrl } from '../../utils/checkoutLinks';
 import { EDITORIAL_EASE } from '../motion/RevealText';
 
-const PARAGRAPH_ONE =
-  'Kami adalah studio produk digital yang merancang website dan antarmuka bisnis dengan ketelitian sistem enterprise—terstruktur, cepat, dan mudah dipahami.';
-
-const PARAGRAPH_TWO =
-  'Lebih sedikit proyek, perhatian lebih dalam. Setiap tata letak dan interaksi dibuat untuk satu tujuan: mendukung pertumbuhan bisnis Anda.';
+const STATEMENT_TEXT =
+  'Kami adalah Veyora Creative Studio — merancang website, antarmuka bisnis, dan produk digital dengan ketelitian sistem enterprise agar cepat, terstruktur, dan siap bertumbuh.';
 
 const ENTERPRISE_TRACK_RECORD = [
   {
+    short: 'Regist ERP (130+ Menu)',
     name: 'Regist ERP (130+ menu)',
     detail: 'ERP internal terpusat mencakup Sales, Inventory, Purchasing, Scheduling, Finance, dan Billing.',
   },
   {
+    short: 'HCIS / HRIS',
     name: 'HCIS / HRIS Platform',
     detail: 'Manajemen siklus hidup karyawan, Learning, Performance, Asset Management, dan Approval Center.',
   },
   {
+    short: 'VSS AI Verifier',
     name: 'VSS AI Verifier & DMS',
     detail: 'Monitoring operasional tambang berbasis sensor & verifikasi AI untuk keselamatan operator dan perawatan.',
   },
   {
+    short: 'My Task Multi-Role',
     name: 'My Task Multi-Role',
     detail: 'Aplikasi manajemen tugas, absensi, dan laporan aktivitas untuk Super Admin, Client Admin, dan Staff.',
   },
   {
+    short: 'Maritime System',
     name: 'Maritime Management System',
     detail: 'Sistem operasional ship bunkering, transportasi minyak, pengelolaan stok, dan manajemen invoice.',
   },
@@ -62,19 +64,29 @@ function ScrollWord({ word, range, progress, reducedMotion }: ScrollWordProps) {
   );
 }
 
-export function AboutSection() {
+interface AboutSectionProps {
+  contentOpacity?: MotionValue<number>;
+  contentScale?: MotionValue<number>;
+  contentY?: MotionValue<number>;
+}
+
+export function AboutSection({
+  contentOpacity,
+  contentScale,
+  contentY,
+}: AboutSectionProps = {}) {
+  const { studio } = useCms();
   const containerRef = useRef<HTMLDivElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start 0.75', 'end 0.55'],
+    offset: ['start 0.8', 'end 0.55'],
   });
 
-  const wordsOne = PARAGRAPH_ONE.split(' ');
-  const wordsTwo = PARAGRAPH_TWO.split(' ');
-  const totalWords = wordsOne.length + wordsTwo.length;
+  const words = STATEMENT_TEXT.split(' ');
+  const totalWords = words.length;
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -90,105 +102,102 @@ export function AboutSection() {
   return (
     <section
       id="tentang"
-      className="scroll-mt-20 border-t border-white/10 bg-brand-primary py-24 text-text-on-dark lg:py-36"
+      data-nav-theme="dark"
+      className="scroll-mt-20 border-t border-white/10 bg-brand-primary py-24 text-text-on-dark sm:py-32 lg:py-40"
     >
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left Column (~30%): Visual Monogram Block + PROFIL LENGKAP Trigger */}
-          <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-            <div className="flex aspect-square w-full max-w-[240px] flex-col justify-between overflow-hidden rounded-lg border border-white/10 bg-[#16181D] p-6">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[11px] text-white/45">01</span>
-                <span className="font-mono text-[11px] text-white/45">SUKABUMI</span>
-              </div>
+      <motion.div
+        style={
+          prefersReducedMotion || (!contentOpacity && !contentScale && !contentY)
+            ? undefined
+            : {
+                opacity: contentOpacity,
+                scale: contentScale,
+                y: contentY,
+                transformOrigin: 'center bottom',
+              }
+        }
+        className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8 will-change-transform"
+      >
+        {/* Eyebrow Pill */}
+        <p className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-3.5 py-1 font-mono text-xs text-white/70">
+          01 · Tentang Veyora
+        </p>
 
-              <div className="flex flex-1 items-center justify-center">
-                <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-white p-3.5">
-                  <img
-                    src="/logo-veyora.png"
-                    alt="Monogram Veyora Creative Studio"
-                    width={52}
-                    height={52}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-              </div>
-
-              <div className="border-t border-white/10 pt-3">
-                <p className="text-[11px] font-medium tracking-[0.22em] text-white/80">
-                  {STUDIO.wordmark}
-                </p>
-                <p className="mt-0.5 text-[11px] text-white/45">Creative Studio</p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              data-testid="open-profile-drawer"
-              className="mt-6 inline-flex items-center justify-center border border-white/30 px-5 py-3 text-xs font-medium tracking-widest text-white uppercase transition-colors duration-200 hover:bg-white hover:text-[#0B0B0D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              PROFIL LENGKAP
-            </button>
-          </div>
-
-          {/* Right Column (~70%): Scroll-Progress Display Typography + Founder Credit */}
-          <div ref={containerRef} className="lg:col-span-8">
-            <h2 className="sr-only">Tentang Veyora Creative Studio</h2>
-
-            <div className="space-y-8 text-2xl leading-[1.22] font-medium tracking-[-0.02em] sm:text-3xl lg:text-[40px]">
-              <p data-testid="about-paragraph-1">
-                {wordsOne.map((word, idx) => {
-                  const start = idx / totalWords;
-                  const end = (idx + 1) / totalWords;
-                  return (
-                    <ScrollWord
-                      key={`p1-${idx}`}
-                      word={word}
-                      range={[start, end]}
-                      progress={scrollYProgress}
-                      reducedMotion={prefersReducedMotion}
-                    />
-                  );
-                })}
-              </p>
-
-              <p data-testid="about-paragraph-2">
-                {wordsTwo.map((word, idx) => {
-                  const globalIdx = wordsOne.length + idx;
-                  const start = globalIdx / totalWords;
-                  const end = (globalIdx + 1) / totalWords;
-                  return (
-                    <ScrollWord
-                      key={`p2-${idx}`}
-                      word={word}
-                      range={[start, end]}
-                      progress={scrollYProgress}
-                      reducedMotion={prefersReducedMotion}
-                    />
-                  );
-                })}
-              </p>
-            </div>
-
-            {/* Founder Credit (Single Clean Row — No Card/Border) */}
-            <div className="mt-10 flex items-center gap-4">
-              <div
-                aria-hidden="true"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#1F242D] font-mono text-xs font-medium text-white"
-              >
-                MI
-              </div>
-              <div>
-                <p className="text-sm font-medium text-white">{STUDIO.founder.name}</p>
-                <p className="mt-0.5 text-xs text-white/60">
-                  Founder &amp; Lead Product Designer · 4+ Tahun di Produk Enterprise
-                </p>
-              </div>
-            </div>
-          </div>
+        {/* Centered Editorial Scroll-Reveal Statement */}
+        <div ref={containerRef} className="mt-8">
+          <h2 className="sr-only">Tentang Veyora Creative Studio</h2>
+          <p
+            data-testid="about-paragraph-1"
+            className="mx-auto max-w-3xl text-2xl leading-[1.24] font-medium tracking-[-0.025em] sm:text-3xl lg:text-[42px] lg:leading-[1.18]"
+          >
+            {words.map((word, idx) => {
+              const start = idx / totalWords;
+              const end = (idx + 1) / totalWords;
+              return (
+                <ScrollWord
+                  key={`w-${idx}`}
+                  word={word}
+                  range={[start, end]}
+                  progress={scrollYProgress}
+                  reducedMotion={prefersReducedMotion}
+                />
+              );
+            })}
+          </p>
         </div>
-      </div>
+
+        {/* Soft Edge-Faded Real Enterprise Credentials Strip */}
+        <div
+          className="mx-auto mt-12 max-w-3xl overflow-hidden py-2"
+          style={{
+            WebkitMaskImage:
+              'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
+            maskImage:
+              'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
+          }}
+        >
+          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-medium text-white/55 sm:gap-x-8 sm:text-sm">
+            {ENTERPRISE_TRACK_RECORD.map((item) => (
+              <li key={item.short} className="inline-flex items-center gap-2 whitespace-nowrap">
+                <span className="h-1 w-1 rounded-full bg-white/35" aria-hidden="true" />
+                <span>{item.short}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Minimal Founder Credit + Profil Lengkap Trigger */}
+        <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
+          <div className="flex items-center gap-3 text-left">
+            <div
+              aria-hidden="true"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#1F242D] font-mono text-xs font-medium text-white"
+            >
+              MI
+            </div>
+            <div>
+              <p className="text-sm font-medium text-white">{studio.founder.name}</p>
+              <p className="text-xs text-white/55">{studio.founder.role}</p>
+            </div>
+          </div>
+
+          <span aria-hidden="true" className="hidden h-6 w-px bg-white/15 sm:block" />
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            data-testid="open-profile-drawer"
+            className="group inline-flex h-10 items-center gap-2 rounded-full border border-white/25 px-5 text-xs font-medium tracking-[0.06em] text-white uppercase transition-colors duration-200 hover:bg-white hover:text-[#0B0B0D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <span>Profil Lengkap</span>
+            <ArrowUpRight
+              size={14}
+              strokeWidth={1.5}
+              className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </button>
+        </div>
+      </motion.div>
 
       {/* Slide-Over Drawer: Profil Lengkap */}
       <AnimatePresence>
@@ -218,14 +227,14 @@ export function AboutSection() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ duration: 0.4, ease: EDITORIAL_EASE }}
-              className="relative z-10 flex h-full w-full max-w-lg flex-col bg-surface-base text-text-primary shadow-xl"
+              className="relative z-10 flex h-full w-full max-w-lg flex-col bg-surface-base text-left text-text-primary shadow-xl"
             >
               {/* Drawer Header */}
               <div className="flex items-center justify-between border-b border-border-subtle px-6 py-5">
                 <div>
                   <p className="font-mono text-[11px] text-brand-accent">PROFIL STUDIO &amp; FOUNDER</p>
                   <h3 id="profile-drawer-title" className="mt-1 text-lg font-medium text-text-primary">
-                    {STUDIO.founder.name}
+                    {studio.founder.name}
                   </h3>
                 </div>
                 <button
@@ -240,16 +249,12 @@ export function AboutSection() {
               </div>
 
               {/* Drawer Body */}
-              <div className="flex-1 overflow-y-auto px-6 py-6">
+              <div data-lenis-prevent className="flex-1 overflow-y-auto px-6 py-6">
                 <section>
                   <p className="text-xs font-medium text-brand-accent">Latar Belakang</p>
                   <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
-                    <strong className="font-medium text-text-primary">{STUDIO.founder.name}</strong>{' '}
-                    ({STUDIO.location}) adalah UI/UX &amp; Product Designer di{' '}
-                    <strong className="font-medium text-text-primary">PT Transtrack Indonesia</strong>{' '}
-                    (Agustus 2023–sekarang) serta praktisi independen sejak Maret 2022. Fokus
-                    utamanya adalah merapikan alur bisnis dan antarmuka berbasis data menjadi produk
-                    digital yang terukur dan mudah digunakan.
+                    <strong className="font-medium text-text-primary">{studio.founder.name}</strong>{' '}
+                    ({studio.location}) — {studio.founder.bio}
                   </p>
                 </section>
 
