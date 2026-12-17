@@ -140,6 +140,7 @@ export function AdminSchedulePage() {
   usePageMeta({
     title: 'Admin Jadwal Konsultasi — Veyora Creative Studio',
     description: 'Panel internal persetujuan pengajuan konsultasi offline dan pengaturan slot jadwal.',
+    noIndex: true,
   });
 
   useEffect(() => {
