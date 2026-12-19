@@ -1,3 +1,13 @@
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+
 User-agent: *
 Allow: /
 Disallow: /admin
