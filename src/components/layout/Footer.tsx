@@ -180,15 +180,13 @@ export function Footer({ compactCta = false, stageProgress }: FooterProps) {
 
         {/* Giant Editorial Wordmark Anchor */}
         <div className="flex items-center justify-center gap-4 pt-6 pb-8 select-none sm:gap-6 sm:pt-8 sm:pb-10">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white p-2.5 sm:h-16 sm:w-16 md:h-20 md:w-20 md:p-3.5">
-            <img
-              src="/logo-veyora.png"
-              alt="Logo Veyora Creative Studio"
-              width={64}
-              height={64}
-              className="h-full w-full object-contain"
-            />
-          </span>
+          <img
+            src="/logo-veyora-white.svg"
+            alt="Logo Veyora Creative Studio"
+            width={112}
+            height={112}
+            className="h-[clamp(2.5rem,9.8vw,6.5rem)] w-[clamp(2.5rem,9.8vw,6.5rem)] shrink-0 object-contain"
+          />
           <span className="text-[clamp(3.2rem,13vw,8.75rem)] leading-[0.88] font-semibold tracking-[-0.04em] text-white">
             {studio.wordmark.toLowerCase()}
           </span>
