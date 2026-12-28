@@ -17,9 +17,9 @@ export const STUDIO = {
   wordmark: 'VEYORA',
   tagline: 'Digital Product & Web Studio',
   location: 'Sukabumi, Jawa Barat',
-  serviceArea: 'Konsultasi offline (Sukabumi, Cimahi, Bandung, Garut) & remote seluruh Indonesia',
+  serviceArea: 'Konsultasi offline (Sukabumi, Cianjur, Cimahi, Bandung, Garut) & remote seluruh Indonesia',
   offlineConsultation: {
-    cities: ['Sukabumi', 'Cimahi', 'Bandung', 'Garut'] as const,
+    cities: ['Sukabumi', 'Cianjur', 'Cimahi', 'Bandung', 'Garut'] as const,
     availabilityNote: 'Berdasarkan janji temu (by appointment)',
   },
   contact: {
@@ -123,7 +123,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'remote',
     question: 'Apakah bisa konsultasi offline (tatap muka) atau melayani klien di luar kota?',
     answer:
-      'Bisa keduanya. Untuk konsultasi offline (tatap muka), kami melayani berdasarkan janji temu di 4 kota Jawa Barat: Sukabumi, Cimahi, Bandung, dan Garut—jadwal kosongnya bisa langsung dilihat dan diajukan melalui halaman Konsultasi Offline. Di luar area tersebut, kami melayani klien secara remote di seluruh Indonesia via WhatsApp, Google Meet, dan preview berkala di Figma/staging.',
+      'Bisa keduanya. Untuk konsultasi offline (tatap muka), kami melayani berdasarkan janji temu di area Jawa Barat (Sukabumi, Cianjur, Cimahi, Bandung, Garut, dan kota aktif lainnya)—jadwal kosongnya bisa langsung dilihat dan diajukan melalui halaman Konsultasi Offline. Di luar area tersebut, kami melayani klien secara remote di seluruh Indonesia via WhatsApp, Google Meet, dan preview berkala di Figma/staging.',
   },
   {
     id: 'mulai',

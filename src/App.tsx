@@ -4,6 +4,7 @@ import { HomePage } from './pages/HomePage';
 import { ServiceDetailPage } from './pages/ServiceDetailPage';
 import { WorkDetailPage } from './pages/WorkDetailPage';
 import { ConsultationBookingPage } from './pages/ConsultationBookingPage';
+import { PicApprovalPage } from './pages/PicApprovalPage';
 import { AdminSchedulePage } from './pages/AdminSchedulePage';
 import { PageTransition } from './components/motion/PageTransition';
 import { CustomCursor } from './components/motion/CustomCursor';
@@ -12,7 +13,8 @@ import { useLenis } from './hooks/useLenis';
 export function App() {
   useLenis();
   const location = useLocation();
-  const isAdmin = location.pathname.startsWith('/admin');
+  const isAdmin =
+    location.pathname.startsWith('/admin') || location.pathname.startsWith('/approval');
 
   return (
     <>
@@ -51,6 +53,7 @@ export function App() {
               </PageTransition>
             }
           />
+          <Route path="/approval/:token" element={<PicApprovalPage />} />
           <Route path="/admin" element={<AdminSchedulePage />} />
           <Route path="/admin/jadwal" element={<AdminSchedulePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

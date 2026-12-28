@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowUpRight,
+  BellRing,
   Calendar,
   CalendarX2,
   CheckCircle2,
@@ -14,11 +15,13 @@ import {
 } from 'lucide-react';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
-import { STUDIO } from '../data/studio';
+import { useCms } from '../context/CmsContext';
+import { useToast } from '../context/ToastContext';
 import {
   isSupabaseConfigured,
   supabase,
   type OfflineCity,
+  type PublicConsultationCity,
   type PublicConsultationSlot,
   type SubmittedConsultationResponse,
 } from '../lib/supabase';
@@ -38,7 +41,17 @@ function formatDateIndonesian(dateStr: string): string {
   }).format(dateObj);
 }
 
+function formatCityListText(cities: string[]): string {
+  if (cities.length === 0) return 'area layanan aktif';
+  if (cities.length === 1) return cities[0];
+  return `${cities.slice(0, -1).join(', ')}, atau ${cities[cities.length - 1]}`;
+}
+
 export function ConsultationBookingPage() {
+  const { studio } = useCms();
+  const { showToast } = useToast();
+
+  const [cities, setCities] = useState<PublicConsultationCity[]>([]);
   const [slots, setSlots] = useState<PublicConsultationSlot[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -56,17 +69,21 @@ export function ConsultationBookingPage() {
     null
   );
 
+  const activeCityNames = useMemo(() => {
+    if (cities.length > 0) return cities.map((c) => c.name);
+    return [...studio.offlineConsultation.cities];
+  }, [cities, studio.offlineConsultation.cities]);
+
   usePageMeta({
     title: 'Jadwal Konsultasi Offline — Veyora Creative Studio',
-    description:
-      'Cek ketersediaan jadwal kosong dan ajukan konsultasi tatap muka bersama Veyora Creative Studio di Sukabumi, Cimahi, Bandung, dan Garut.',
+    description: `Cek ketersediaan jadwal kosong dan ajukan konsultasi tatap muka bersama Veyora Creative Studio di ${activeCityNames.join(', ')}.`,
   });
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, []);
 
-  const loadSlots = useCallback(async () => {
+  const loadSchedule = useCallback(async () => {
     if (!supabase || !isSupabaseConfigured) {
       setFetchError('Konfigurasi jadwal belum aktif. Silakan hubungi langsung via WhatsApp.');
       setLoading(false);
@@ -75,18 +92,25 @@ export function ConsultationBookingPage() {
 
     setLoading(true);
     setFetchError(null);
-    const { data, error } = await supabase.rpc('get_public_consultation_slots');
-    if (error) {
+    const [citiesRes, slotsRes] = await Promise.all([
+      supabase.rpc('get_public_consultation_cities'),
+      supabase.rpc('get_public_consultation_slots'),
+    ]);
+
+    if (slotsRes.error) {
       setFetchError('Gagal memuat jadwal terbaru. Coba muat ulang beberapa saat lagi.');
     } else {
-      setSlots((data as PublicConsultationSlot[]) ?? []);
+      setSlots((slotsRes.data as PublicConsultationSlot[]) ?? []);
+      if (!citiesRes.error && Array.isArray(citiesRes.data)) {
+        setCities(citiesRes.data as PublicConsultationCity[]);
+      }
     }
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    void loadSlots();
-  }, [loadSlots]);
+    void loadSchedule();
+  }, [loadSchedule]);
 
   const filteredSlots = useMemo(() => {
     if (cityFilter === 'Semua') return slots;
@@ -110,7 +134,7 @@ export function ConsultationBookingPage() {
 
   const cityCounts = useMemo(() => {
     const counts: Record<string, number> = { Semua: 0 };
-    for (const city of STUDIO.offlineConsultation.cities) {
+    for (const city of activeCityNames) {
       counts[city] = 0;
     }
     for (const slot of slots) {
@@ -120,7 +144,7 @@ export function ConsultationBookingPage() {
       }
     }
     return counts;
-  }, [slots]);
+  }, [slots, activeCityNames]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -149,27 +173,51 @@ export function ConsultationBookingPage() {
       p_location_preference: locationPreference.trim() || null,
     });
 
-    setSubmitting(false);
-
     if (error) {
+      setSubmitting(false);
       setSubmitError(error.message || 'Gagal mengirim pengajuan. Silakan coba lagi.');
-      await loadSlots();
+      await loadSchedule();
       return;
     }
 
     const row = Array.isArray(data) ? (data[0] as SubmittedConsultationResponse | undefined) : null;
     if (row) {
-      setSubmittedResult(row);
+      // Trigger automatic PIC WhatsApp routing + Magic Approval Link via Edge Function
+      let picName: string | undefined;
+      let deliveryStatus: 'sent' | 'dry_run' | 'failed' | undefined;
+      try {
+        const notifyRes = await supabase.functions.invoke('consultation-notify', {
+          body: {
+            action: 'new_request',
+            bookingId: row.id,
+          },
+        });
+        if (!notifyRes.error && notifyRes.data) {
+          picName = notifyRes.data.picName;
+          deliveryStatus = notifyRes.data.deliveryStatus;
+        }
+      } catch {
+        // Non-blocking: booking is already saved safely in DB
+      }
+
+      setSubmittedResult({
+        ...row,
+        pic_name: picName,
+        delivery_status: deliveryStatus,
+      });
       setSelectedSlotId(null);
       setClientName('');
       setClientWhatsapp('');
       setTopic('');
       setLocationPreference('');
-      await loadSlots();
+      showToast(`Pengajuan ${row.request_code} terkirim ke PIC area ${row.city}`, 'success');
+      await loadSchedule();
     }
+
+    setSubmitting(false);
   };
 
-  const cityFilterOptions: CityFilter[] = ['Semua', ...STUDIO.offlineConsultation.cities];
+  const cityFilterOptions: CityFilter[] = ['Semua', ...activeCityNames];
 
   return (
     <div className="min-h-screen bg-surface-muted text-text-primary">
@@ -192,9 +240,9 @@ export function ConsultationBookingPage() {
         {/* Page Header */}
         <div className="mt-6 flex flex-col justify-between gap-6 border-b border-border-subtle pb-8 lg:flex-row lg:items-end">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface-base px-3 py-1 font-mono text-xs text-brand-accent">
+            <p className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface-base px-3 py-1 font-mono text-xs tabular-nums text-brand-accent">
               <MapPin size={12} strokeWidth={1.5} />
-              <span>Konsultasi Offline · 4 Kota Jawa Barat</span>
+              <span>Konsultasi Offline · {activeCityNames.length} Kota Aktif</span>
             </p>
             <h1 className="mt-4 text-3xl font-medium tracking-[-0.03em] text-text-primary sm:text-4xl">
               Jadwal Konsultasi Tatap Muka
@@ -202,16 +250,17 @@ export function ConsultationBookingPage() {
             <p className="mt-2.5 max-w-2xl text-sm leading-[1.55] text-text-secondary">
               Pilih kota dan slot waktu kosong untuk mengajukan pertemuan tatap muka di{' '}
               <strong className="font-medium text-text-primary">
-                Sukabumi, Cimahi, Bandung, atau Garut
+                {formatCityListText(activeCityNames)}
               </strong>
-              . Pengajuan Anda berstatus <strong className="font-medium text-text-primary">Requested</strong>{' '}
-              hingga dikonfirmasi menjadi <strong className="font-medium text-text-primary">Booked</strong>.
+              . Pengajuan otomatis diteruskan ke PIC kota terkait dan berstatus{' '}
+              <strong className="font-medium text-text-primary">Requested</strong> hingga dikonfirmasi
+              menjadi <strong className="font-medium text-text-primary">Booked</strong>.
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() => void loadSlots()}
+            onClick={() => void loadSchedule()}
             disabled={loading}
             className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-border-subtle bg-surface-base px-4 text-xs font-medium text-text-primary transition-colors hover:border-brand-accent disabled:cursor-not-allowed disabled:opacity-60"
           >
@@ -367,7 +416,7 @@ export function ConsultationBookingPage() {
                               setSubmittedResult(null);
                               setSubmitError(null);
                             }}
-                            className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all duration-150 ${
+                            className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-[border-color,background-color,color] duration-150 ${
                               isSelected
                                 ? 'border-brand-primary bg-brand-primary text-text-on-dark'
                                 : isAvailable
@@ -453,7 +502,7 @@ export function ConsultationBookingPage() {
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-text-secondary">Status Pengajuan</span>
                     <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
-                      Requested · Menunggu Approval
+                      Requested · Menunggu PIC
                     </span>
                   </div>
                   <dl className="mt-3.5 space-y-2 border-t border-border-subtle pt-3.5 text-xs">
@@ -473,14 +522,29 @@ export function ConsultationBookingPage() {
                         {submittedResult.time_slot} WIB
                       </dd>
                     </div>
+                    {submittedResult.pic_name && (
+                      <div className="flex justify-between gap-4">
+                        <dt className="text-text-secondary">PIC Area</dt>
+                        <dd className="font-medium text-text-primary">
+                          {submittedResult.pic_name}
+                        </dd>
+                      </div>
+                    )}
                   </dl>
                 </div>
 
-                <p className="mt-4 text-xs leading-[1.55] text-text-secondary">
-                  Slot sementara kami tahan untuk Anda. Tim Veyora akan meninjau pengajuan ini dan
-                  mengonfirmasi status <strong className="font-medium text-text-primary">Booked</strong>{' '}
-                  serta titik lokasi pertemuan melalui WhatsApp Anda.
-                </p>
+                <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-border-subtle bg-surface-base p-3.5 text-xs leading-[1.55] text-text-secondary">
+                  <BellRing size={15} strokeWidth={1.5} className="mt-0.5 shrink-0 text-text-primary" />
+                  <p>
+                    Notifikasi persetujuan otomatis telah diteruskan ke{' '}
+                    <strong className="font-medium text-text-primary">
+                      {submittedResult.pic_name || `PIC area ${submittedResult.city}`}
+                    </strong>
+                    . Setelah disetujui menjadi{' '}
+                    <strong className="font-medium text-text-primary">Booked</strong>, konfirmasi
+                    titik lokasi akan dikirimkan langsung ke WhatsApp Anda.
+                  </p>
+                </div>
 
                 <div className="mt-5 space-y-2.5">
                   <a
@@ -633,7 +697,7 @@ export function ConsultationBookingPage() {
                   {submitting ? (
                     <>
                       <Loader2 size={16} className="animate-spin" />
-                      <span>Mengirim Pengajuan...</span>
+                      <span>Mengirim &amp; Menghubungi PIC...</span>
                     </>
                   ) : (
                     <span>Ajukan Jadwal Konsultasi</span>

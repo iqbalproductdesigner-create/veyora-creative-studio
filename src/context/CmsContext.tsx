@@ -97,21 +97,48 @@ export function CmsProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const { data, error } = await supabase.from('cms_content').select('key, data');
-    if (!error && Array.isArray(data)) {
-      for (const row of data as { key: CmsSectionKey; data: unknown }[]) {
+    const [cmsRes, citiesRes] = await Promise.all([
+      supabase.from('cms_content').select('key, data'),
+      supabase.rpc('get_public_consultation_cities'),
+    ]);
+
+    const dynamicCityNames =
+      !citiesRes.error && Array.isArray(citiesRes.data) && citiesRes.data.length > 0
+        ? (citiesRes.data as { name: string }[]).map((c) => c.name)
+        : null;
+
+    let nextStudio: StudioSettings = {
+      ...DEFAULT_STUDIO_SETTINGS,
+      ...(dynamicCityNames
+        ? {
+            serviceArea: `Konsultasi offline (${dynamicCityNames.join(', ')}) & remote seluruh Indonesia`,
+            offlineConsultation: {
+              ...DEFAULT_STUDIO_SETTINGS.offlineConsultation,
+              cities: dynamicCityNames,
+            },
+          }
+        : {}),
+    };
+
+    if (!cmsRes.error && Array.isArray(cmsRes.data)) {
+      for (const row of cmsRes.data as { key: CmsSectionKey; data: unknown }[]) {
         if (row.key === 'works' && Array.isArray(row.data) && row.data.length > 0) {
           setWorks(row.data as WorkItem[]);
         } else if (row.key === 'services' && Array.isArray(row.data) && row.data.length > 0) {
           setServices(row.data as ServiceItem[]);
         } else if (row.key === 'studio' && row.data && typeof row.data === 'object') {
           const incoming = row.data as Partial<StudioSettings>;
-          setStudio({
+          const mergedCities = dynamicCityNames ?? incoming.offlineConsultation?.cities ?? DEFAULT_STUDIO_SETTINGS.offlineConsultation.cities;
+          nextStudio = {
             ...DEFAULT_STUDIO_SETTINGS,
             ...incoming,
+            serviceArea: dynamicCityNames
+              ? `Konsultasi offline (${mergedCities.join(', ')}) & remote seluruh Indonesia`
+              : incoming.serviceArea ?? DEFAULT_STUDIO_SETTINGS.serviceArea,
             offlineConsultation: {
               ...DEFAULT_STUDIO_SETTINGS.offlineConsultation,
               ...(incoming.offlineConsultation ?? {}),
+              cities: mergedCities,
             },
             contact: {
               ...DEFAULT_STUDIO_SETTINGS.contact,
@@ -121,7 +148,7 @@ export function CmsProvider({ children }: { children: ReactNode }) {
               ...DEFAULT_STUDIO_SETTINGS.founder,
               ...(incoming.founder ?? {}),
             },
-          });
+          };
         } else if (row.key === 'process' && Array.isArray(row.data) && row.data.length > 0) {
           setProcessSteps(row.data as ProcessStep[]);
         } else if (row.key === 'faq' && Array.isArray(row.data) && row.data.length > 0) {
@@ -129,6 +156,8 @@ export function CmsProvider({ children }: { children: ReactNode }) {
         }
       }
     }
+
+    setStudio(nextStudio);
     setCmsLoaded(true);
   }, []);
 

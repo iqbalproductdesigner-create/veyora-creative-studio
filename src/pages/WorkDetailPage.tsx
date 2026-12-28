@@ -204,6 +204,7 @@ export function WorkDetailPage() {
           {/* ===================== 2. FULL-BLEED TO FRAMED HERO PREVIEW (SCROLL-LINKED) ===================== */}
           <div className="mt-10 lg:mt-14">
             <motion.div
+              ref={previewFrameRef}
               style={
                 prefersReducedMotion
                   ? undefined
@@ -213,24 +214,21 @@ export function WorkDetailPage() {
                       transformOrigin: 'top center',
                     }
               }
-              className="overflow-hidden rounded-2xl border border-border-subtle bg-surface-muted p-2.5 shadow-[0_20px_60px_rgba(11,11,13,0.08)] sm:p-4 will-change-transform"
+              className="aspect-[16/10] w-full overflow-hidden rounded-2xl shadow-[0_20px_56px_rgba(11,11,13,0.09)] will-change-transform"
             >
-              <div
-                ref={previewFrameRef}
-                className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-base"
-              >
-                {hasPreviewImage ? (
-                  <img
-                    ref={previewImgRef}
-                    src={work.previewImage}
-                    alt={`Tampilan utama proyek ${work.title}`}
-                    onError={() => setImgError(true)}
-                    className="h-full w-full object-cover object-top will-change-transform"
-                  />
-                ) : (
+              {hasPreviewImage ? (
+                <img
+                  ref={previewImgRef}
+                  src={work.previewImage}
+                  alt={`Tampilan utama proyek ${work.title}`}
+                  onError={() => setImgError(true)}
+                  className="h-full w-full object-cover object-top will-change-transform"
+                />
+              ) : (
+                <div className="h-full w-full bg-surface-base">
                   <CodedCmsPreview />
-                )}
-              </div>
+                </div>
+              )}
             </motion.div>
           </div>
 

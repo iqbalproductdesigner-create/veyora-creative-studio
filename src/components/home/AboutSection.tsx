@@ -10,6 +10,7 @@ import {
 import { ArrowUpRight, MessageCircle, X } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
 import { buildGeneralWhatsAppUrl } from '../../utils/checkoutLinks';
+import { gsap } from '../../lib/gsap';
 import { EDITORIAL_EASE } from '../motion/RevealText';
 
 const STATEMENT_TEXT =
@@ -77,6 +78,8 @@ export function AboutSection({
 }: AboutSectionProps = {}) {
   const { studio } = useCms();
   const containerRef = useRef<HTMLDivElement>(null);
+  const marqueeTrackRef = useRef<HTMLDivElement>(null);
+  const marqueeTweenRef = useRef<gsap.core.Tween | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
 
@@ -87,6 +90,48 @@ export function AboutSection({
 
   const words = STATEMENT_TEXT.split(' ');
   const totalWords = words.length;
+
+  // Seamless GSAP horizontal marquee with smooth hover deceleration
+  useEffect(() => {
+    const trackEl = marqueeTrackRef.current;
+    if (!trackEl || prefersReducedMotion) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      marqueeTweenRef.current = gsap.to(trackEl, {
+        xPercent: -50,
+        duration: 24,
+        ease: 'none',
+        repeat: -1,
+      });
+    });
+
+    return () => {
+      marqueeTweenRef.current?.kill();
+      marqueeTweenRef.current = null;
+      mm.revert();
+    };
+  }, [prefersReducedMotion]);
+
+  const handleMarqueeSlow = () => {
+    if (!marqueeTweenRef.current) return;
+    gsap.to(marqueeTweenRef.current, {
+      timeScale: 0.22,
+      duration: 0.6,
+      ease: 'power2.out',
+      overwrite: true,
+    });
+  };
+
+  const handleMarqueeResume = () => {
+    if (!marqueeTweenRef.current) return;
+    gsap.to(marqueeTweenRef.current, {
+      timeScale: 1,
+      duration: 0.75,
+      ease: 'power2.out',
+      overwrite: true,
+    });
+  };
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -146,24 +191,50 @@ export function AboutSection({
           </p>
         </div>
 
-        {/* Soft Edge-Faded Real Enterprise Credentials Strip */}
+        {/* Soft Edge-Faded Running Marquee: Real Enterprise Credentials */}
         <div
+          onMouseEnter={handleMarqueeSlow}
+          onMouseLeave={handleMarqueeResume}
+          onFocus={handleMarqueeSlow}
+          onBlur={handleMarqueeResume}
           className="mx-auto mt-12 max-w-3xl overflow-hidden py-2"
           style={{
             WebkitMaskImage:
-              'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
+              'linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)',
             maskImage:
-              'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
+              'linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)',
           }}
         >
-          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-medium text-white/55 sm:gap-x-8 sm:text-sm">
-            {ENTERPRISE_TRACK_RECORD.map((item) => (
-              <li key={item.short} className="inline-flex items-center gap-2 whitespace-nowrap">
-                <span className="h-1 w-1 rounded-full bg-white/35" aria-hidden="true" />
-                <span>{item.short}</span>
-              </li>
-            ))}
-          </ul>
+          {prefersReducedMotion ? (
+            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-medium text-white/60 sm:gap-x-8 sm:text-sm">
+              {ENTERPRISE_TRACK_RECORD.map((item) => (
+                <li key={item.short} className="inline-flex items-center gap-2 whitespace-nowrap">
+                  <span className="h-1 w-1 rounded-full bg-white/35" aria-hidden="true" />
+                  <span>{item.short}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div ref={marqueeTrackRef} className="flex w-max will-change-transform">
+              {[0, 1].map((dupIndex) => (
+                <ul
+                  key={dupIndex}
+                  aria-hidden={dupIndex === 1 ? 'true' : undefined}
+                  className="flex shrink-0 items-center gap-7 pr-7 text-xs font-medium text-white/60 sm:gap-9 sm:pr-9 sm:text-sm"
+                >
+                  {ENTERPRISE_TRACK_RECORD.map((item) => (
+                    <li
+                      key={`${dupIndex}-${item.short}`}
+                      className="inline-flex items-center gap-2.5 whitespace-nowrap transition-colors duration-200 hover:text-white/95"
+                    >
+                      <span className="h-1 w-1 rounded-full bg-white/35" aria-hidden="true" />
+                      <span>{item.short}</span>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Minimal Founder Credit + Profil Lengkap Trigger */}

@@ -261,8 +261,9 @@ export function ServicesSection() {
                   </span>
                 </div>
                 <p className="mt-1 text-xs leading-[1.55] text-text-secondary sm:text-sm">
-                  Selain layanan remote seluruh Indonesia, diskusi tatap muka tersedia khusus di 4
-                  kota berikut dengan pengajuan jadwal &amp; konfirmasi langsung:
+                  Selain layanan remote seluruh Indonesia, diskusi tatap muka tersedia khusus di{' '}
+                  {studio.offlineConsultation.cities.length} kota berikut dengan pengajuan jadwal
+                  &amp; konfirmasi langsung oleh PIC area:
                 </p>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {studio.offlineConsultation.cities.map((city) => (
