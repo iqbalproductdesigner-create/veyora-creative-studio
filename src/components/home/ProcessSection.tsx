@@ -66,7 +66,7 @@ export function ProcessSection() {
                 }}
                 className={`${spanClass} will-change-transform`}
               >
-                <article className="group flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-surface-base p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-primary/35 sm:p-7">
+                <article className="group flex h-full flex-col justify-between rounded-2xl border border-border-subtle bg-surface-base p-6 transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-primary/35 sm:p-7">
                   <div>
                     {/* Top Row: Icon Box + Step Number & Duration */}
                     <div className="flex items-center justify-between gap-4">

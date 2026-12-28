@@ -6,11 +6,13 @@ import {
   useTransform,
   type MotionValue,
 } from 'framer-motion';
-import { ArrowUpRight, CalendarClock, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, CalendarClock, Copy, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { NAV_LINKS } from '../../data/studio';
 import { useCms } from '../../context/CmsContext';
+import { useToast } from '../../context/ToastContext';
 import { buildGeneralWhatsAppUrl } from '../../utils/checkoutLinks';
 import { FadeIn } from '../motion/FadeIn';
+import { Magnetic } from '../motion/Magnetic';
 
 interface FooterProps {
   compactCta?: boolean;
@@ -19,6 +21,7 @@ interface FooterProps {
 
 export function Footer({ compactCta = false, stageProgress }: FooterProps) {
   const { studio } = useCms();
+  const { showToast } = useToast();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const shouldAnimateStage = Boolean(stageProgress) && !prefersReducedMotion;
   const fallbackMotion = useMotionValue(1);
@@ -37,6 +40,15 @@ export function Footer({ compactCta = false, stageProgress }: FooterProps) {
   const emailHref = `mailto:${studio.contact.email}?subject=${encodeURIComponent(
     `Diskusi Proyek — ${studio.name}`
   )}`;
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(studio.contact.email);
+      showToast('Email studio berhasil disalin', 'success');
+    } catch {
+      showToast(`Email studio: ${studio.contact.email}`, 'info');
+    }
+  };
 
   return (
     <footer
@@ -84,20 +96,22 @@ export function Footer({ compactCta = false, stageProgress }: FooterProps) {
               </h2>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-sm font-medium text-[#09090D] transition-colors duration-200 hover:bg-white/90 active:scale-[0.99]"
-                >
-                  <MessageCircle size={15} strokeWidth={1.75} />
-                  <span>Chat WhatsApp</span>
-                  <ArrowUpRight
-                    size={15}
-                    strokeWidth={1.75}
-                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
-                </a>
+                <Magnetic strength={0.16}>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-sm font-medium text-[#09090D] transition-colors duration-200 hover:bg-white/90 active:scale-[0.99]"
+                  >
+                    <MessageCircle size={15} strokeWidth={1.75} />
+                    <span>Chat WhatsApp</span>
+                    <ArrowUpRight
+                      size={15}
+                      strokeWidth={1.75}
+                      className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </a>
+                </Magnetic>
 
                 <a
                   href={emailHref}
@@ -132,18 +146,29 @@ export function Footer({ compactCta = false, stageProgress }: FooterProps) {
         >
           <div className="space-y-2.5">
             <p className="text-xs text-white/45">Hubungi langsung:</p>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <a
-                href={emailHref}
-                className="group inline-flex items-center gap-1.5 text-sm font-medium text-white transition-colors hover:text-white/80 sm:text-base"
-              >
-                <span>{studio.contact.email}</span>
-                <ArrowUpRight
-                  size={15}
-                  strokeWidth={1.5}
-                  className="text-white/60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <div className="inline-flex items-center gap-2">
+                <a
+                  href={emailHref}
+                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-white transition-colors hover:text-white/80 sm:text-base"
+                >
+                  <span>{studio.contact.email}</span>
+                  <ArrowUpRight
+                    size={15}
+                    strokeWidth={1.5}
+                    className="text-white/60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Salin alamat email studio"
+                  className="inline-flex h-7 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 text-[11px] font-medium text-white/75 transition-colors duration-200 hover:border-white/35 hover:bg-white/10 hover:text-white active:scale-[0.98]"
+                >
+                  <Copy size={11} strokeWidth={1.5} />
+                  <span>Salin</span>
+                </button>
+              </div>
               <a
                 href={whatsappHref}
                 target="_blank"

@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { FadeIn } from '../motion/FadeIn';
+import { Magnetic } from '../motion/Magnetic';
 import { EDITORIAL_EASE, MOTION_DURATION } from '../../lib/motion';
 import { RevealText } from '../motion/RevealText';
 
@@ -61,7 +62,7 @@ export function HeroSection() {
         style={prefersReducedMotion ? undefined : { opacity: contentOpacity }}
         className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-24 sm:px-6 lg:px-8 lg:pt-28"
       >
-        <FadeIn y={10}>
+        <FadeIn immediate y={10}>
           <div className="inline-flex items-center gap-2.5 text-xs font-medium text-text-on-dark-secondary">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-accent" aria-hidden="true" />
             <span>Digital Product &amp; Web Studio · Sukabumi</span>
@@ -82,7 +83,7 @@ export function HeroSection() {
               <RevealText immediate delay={0.14}>dengan Presisi Sistem</RevealText>
             </h1>
 
-            <FadeIn delay={0.22}>
+            <FadeIn immediate delay={0.22}>
               <p className="mt-5 max-w-xl text-sm leading-relaxed text-text-on-dark-secondary sm:text-base">
                 Veyora Creative Studio mengubah kebutuhan bisnis menjadi website, katalog
                 interaktif, dan produk digital yang terstruktur, cepat diakses, dan mudah digunakan.
@@ -91,36 +92,38 @@ export function HeroSection() {
           </div>
 
           {/* Bottom-Right: Structured Dual CTA Pair */}
-          <FadeIn delay={0.28} className="lg:col-span-5 lg:flex lg:justify-end">
-            <div className="inline-flex w-full flex-col overflow-hidden rounded-lg border border-white/15 sm:w-fit sm:flex-row">
-              <a
-                href="#karya"
-                className="group inline-flex h-13 items-center justify-center gap-2 whitespace-nowrap bg-surface-dark-elevated/90 px-6 text-sm font-medium text-text-on-dark backdrop-blur-sm transition-colors duration-200 hover:bg-brand-primary-hover active:scale-[0.99]"
-              >
-                <span>Lihat Karya</span>
-                <ArrowDownRight
-                  size={16}
-                  strokeWidth={1.5}
-                  className="text-text-on-dark-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-text-on-dark"
-                />
-              </a>
-              <a
-                href="#layanan"
-                className="group inline-flex h-13 items-center justify-center gap-2 whitespace-nowrap bg-surface-base px-6 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-surface-muted active:scale-[0.99]"
-              >
-                <span>Lihat Layanan &amp; Paket</span>
-                <ArrowUpRight
-                  size={16}
-                  strokeWidth={1.5}
-                  className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </a>
-            </div>
+          <FadeIn immediate delay={0.28} className="lg:col-span-5 lg:flex lg:justify-end">
+            <Magnetic strength={0.12} className="w-full sm:w-fit">
+              <div className="inline-flex w-full flex-col overflow-hidden rounded-lg border border-white/15 sm:w-fit sm:flex-row">
+                <a
+                  href="#karya"
+                  className="group inline-flex h-13 items-center justify-center gap-2 whitespace-nowrap bg-surface-dark-elevated/90 px-6 text-sm font-medium text-text-on-dark backdrop-blur-sm transition-colors duration-200 hover:bg-brand-primary-hover active:scale-[0.99]"
+                >
+                  <span>Lihat Karya</span>
+                  <ArrowDownRight
+                    size={16}
+                    strokeWidth={1.5}
+                    className="text-text-on-dark-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-text-on-dark"
+                  />
+                </a>
+                <a
+                  href="#layanan"
+                  className="group inline-flex h-13 items-center justify-center gap-2 whitespace-nowrap bg-surface-base px-6 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-surface-muted active:scale-[0.99]"
+                >
+                  <span>Lihat Layanan &amp; Paket</span>
+                  <ArrowUpRight
+                    size={16}
+                    strokeWidth={1.5}
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+              </div>
+            </Magnetic>
           </FadeIn>
         </div>
 
         {/* Bottom Credibility Strip (Real Enterprise Credentials — Zero Fake Logos) */}
-        <FadeIn delay={0.35}>
+        <FadeIn immediate delay={0.35}>
           <div className="mt-10 border-t border-white/12 pt-6 lg:mt-12">
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
               {CREDIBILITY_STRIP.map((item) => (

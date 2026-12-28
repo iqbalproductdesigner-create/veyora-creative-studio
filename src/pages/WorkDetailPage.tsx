@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
   motion,
@@ -30,6 +30,7 @@ import {
 import { useCms } from '../context/CmsContext';
 import { buildGeneralWhatsAppUrl } from '../utils/checkoutLinks';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { gsap } from '../lib/gsap';
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -39,6 +40,8 @@ export function WorkDetailPage() {
   const work = works.find((item) => item.id === id);
   const [imgError, setImgError] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const previewFrameRef = useRef<HTMLDivElement>(null);
+  const previewImgRef = useRef<HTMLImageElement>(null);
 
   // Deterministic window scrollY (0px -> 420px) so initial load ALWAYS starts wide & full-bleed
   const { scrollY } = useScroll();
@@ -55,14 +58,39 @@ export function WorkDetailPage() {
   const previewRadius = useTransform(smoothScrollY, [0, 420], [4, 20], {
     ease: easeOutCubic,
   });
-  const innerImgScale = useTransform(smoothScrollY, [0, 420], [1.06, 1], {
-    ease: easeOutCubic,
-  });
 
   useEffect(() => {
     setImgError(false);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [id]);
+
+  // GSAP ScrollTrigger subtle vertical depth parallax on the inner hero image (isolated from outer Framer Motion scale)
+  useEffect(() => {
+    const frameEl = previewFrameRef.current;
+    const imgEl = previewImgRef.current;
+    if (!frameEl || !imgEl) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(
+        imgEl,
+        { yPercent: -3.5, scale: 1.07 },
+        {
+          yPercent: 3.5,
+          scale: 1.02,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: frameEl,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+    });
+
+    return () => mm.revert();
+  }, [id, imgError]);
 
   usePageMeta({
     title: work
@@ -187,13 +215,16 @@ export function WorkDetailPage() {
               }
               className="overflow-hidden rounded-2xl border border-border-subtle bg-surface-muted p-2.5 shadow-[0_20px_60px_rgba(11,11,13,0.08)] sm:p-4 will-change-transform"
             >
-              <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-base">
+              <div
+                ref={previewFrameRef}
+                className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-border-subtle bg-surface-base"
+              >
                 {hasPreviewImage ? (
-                  <motion.img
+                  <img
+                    ref={previewImgRef}
                     src={work.previewImage}
                     alt={`Tampilan utama proyek ${work.title}`}
                     onError={() => setImgError(true)}
-                    style={prefersReducedMotion ? undefined : { scale: innerImgScale }}
                     className="h-full w-full object-cover object-top will-change-transform"
                   />
                 ) : (
@@ -547,7 +578,8 @@ export function WorkDetailPage() {
                 <Link
                   key={item.id}
                   to={`/karya/${item.id}`}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface-base transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-primary/35"
+                  data-cursor="Lihat Studi Kasus"
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface-base transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-primary/35"
                 >
                   <div className="aspect-[16/10] w-full overflow-hidden border-b border-border-subtle bg-surface-muted">
                     {item.previewType === 'screenshot' && item.previewImage ? (
@@ -555,7 +587,7 @@ export function WorkDetailPage() {
                         src={item.previewImage}
                         alt={`Pratinjau ${item.title}`}
                         loading="lazy"
-                        className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                        className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
                     ) : (
                       <CodedCmsPreview compact />

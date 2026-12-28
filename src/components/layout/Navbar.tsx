@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { NAV_LINKS, STUDIO } from '../../data/studio';
 import { EDITORIAL_EASE } from '../../lib/motion';
+import { Magnetic } from '../motion/Magnetic';
 
 interface NavbarProps {
   transparentOverDark?: boolean;
@@ -16,6 +17,7 @@ export function Navbar({ transparentOverDark = false }: NavbarProps) {
     transparentOverDark ? 'dark' : 'light'
   );
   const [hoveredHref, setHoveredHref] = useState<string | null>(null);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -55,6 +57,26 @@ export function Navbar({ transparentOverDark = false }: NavbarProps) {
       }
 
       setSectionTheme(detected);
+
+      // Active section scroll-spy on homepage
+      if (location.pathname === '/') {
+        const spyOffset = 140;
+        let currentActive: string | null = null;
+        for (const item of NAV_LINKS) {
+          if (!item.href.startsWith('/#')) continue;
+          const secId = item.href.replace('/#', '');
+          const secEl = document.getElementById(secId);
+          if (!secEl) continue;
+          const rect = secEl.getBoundingClientRect();
+          if (rect.top <= spyOffset && rect.bottom > spyOffset) {
+            currentActive = item.href;
+            break;
+          }
+        }
+        setActiveHref(currentActive);
+      } else {
+        setActiveHref(null);
+      }
     };
 
     const onScrollOrResize = () => {
@@ -106,10 +128,10 @@ export function Navbar({ transparentOverDark = false }: NavbarProps) {
     <header
       className={`${
         transparentOverDark ? 'fixed inset-x-0 top-0' : 'sticky top-0'
-      } z-50 transition-all duration-300 ${isFloating ? 'px-3 pt-3 sm:px-6' : 'px-0 pt-0'}`}
+      } z-50 transition-[padding] duration-300 ${isFloating ? 'px-3 pt-3 sm:px-6' : 'px-0 pt-0'}`}
     >
       <div
-        className={`relative mx-auto overflow-hidden transition-all duration-300 ${
+        className={`relative mx-auto overflow-hidden transition-[max-width,border-radius,background-color,border-color,color,box-shadow] duration-300 ${
           isFloating
             ? 'max-w-5xl rounded-2xl border shadow-[0_12px_36px_rgba(11,11,13,0.12)] backdrop-blur-md'
             : 'max-w-full rounded-none border-b'
@@ -124,7 +146,7 @@ export function Navbar({ transparentOverDark = false }: NavbarProps) {
         }`}
       >
         <div
-          className={`mx-auto flex items-center justify-between transition-all duration-300 ${
+          className={`mx-auto flex items-center justify-between transition-[height,padding] duration-300 ${
             isFloating
               ? 'h-14 px-4 sm:px-5'
               : 'h-16 max-w-6xl px-4 sm:px-6 lg:h-20 lg:px-8'
@@ -166,19 +188,21 @@ export function Navbar({ transparentOverDark = false }: NavbarProps) {
           >
             {NAV_LINKS.map((item) => {
               const isHovered = hoveredHref === item.href;
+              const isActive = activeHref === item.href;
               return (
                 <a
                   key={item.href}
                   href={item.href}
+                  aria-current={isActive ? 'location' : undefined}
                   onMouseEnter={() => setHoveredHref(item.href)}
                   onFocus={() => setHoveredHref(item.href)}
                   onClick={(e) => handleNavClick(e, item.href)}
                   className={`relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-200 ${
                     isDark
-                      ? isHovered
+                      ? isHovered || isActive
                         ? 'text-text-on-dark'
                         : 'text-text-on-dark-secondary'
-                      : isHovered
+                      : isHovered || isActive
                         ? 'text-text-primary'
                         : 'text-text-secondary'
                   }`}
@@ -209,6 +233,16 @@ export function Navbar({ transparentOverDark = false }: NavbarProps) {
                       {item.label}
                     </span>
                   </span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="veyora-nav-active-dot"
+                      transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
+                      aria-hidden="true"
+                      className={`absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full ${
+                        isDark ? 'bg-white' : 'bg-brand-primary'
+                      }`}
+                    />
+                  )}
                 </a>
               );
             })}
@@ -216,22 +250,24 @@ export function Navbar({ transparentOverDark = false }: NavbarProps) {
 
           {/* Desktop CTA */}
           <div className="hidden items-center md:flex">
-            <a
-              href="/#layanan"
-              onClick={(e) => handleNavClick(e, '/#layanan')}
-              className={`group inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-medium transition-colors duration-200 active:scale-[0.99] sm:text-sm ${
-                isDark
-                  ? 'bg-surface-base text-text-primary hover:bg-surface-muted'
-                  : 'bg-brand-primary text-text-on-dark hover:bg-brand-primary-hover'
-              }`}
-            >
-              <span>Mulai Proyek</span>
-              <ArrowUpRight
-                size={15}
-                strokeWidth={1.5}
-                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </a>
+            <Magnetic strength={0.16}>
+              <a
+                href="/#layanan"
+                onClick={(e) => handleNavClick(e, '/#layanan')}
+                className={`group inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-medium transition-colors duration-200 active:scale-[0.99] sm:text-sm ${
+                  isDark
+                    ? 'bg-surface-base text-text-primary hover:bg-surface-muted'
+                    : 'bg-brand-primary text-text-on-dark hover:bg-brand-primary-hover'
+                }`}
+              >
+                <span>Mulai Proyek</span>
+                <ArrowUpRight
+                  size={15}
+                  strokeWidth={1.5}
+                  className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </a>
+            </Magnetic>
           </div>
 
           {/* Mobile Menu Toggle */}

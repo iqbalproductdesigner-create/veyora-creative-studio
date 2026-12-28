@@ -91,7 +91,7 @@ export function FaqSection({
                         {item.question}
                       </span>
                       <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-subtle text-brand-accent transition-all duration-300 ${
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border-subtle text-brand-accent transition-[transform,background-color,border-color,color] duration-300 ${
                           isOpen
                             ? 'rotate-45 border-brand-primary bg-brand-primary text-text-on-dark'
                             : 'rotate-0 bg-surface-base'

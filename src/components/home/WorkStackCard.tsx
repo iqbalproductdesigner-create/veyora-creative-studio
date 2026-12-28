@@ -185,7 +185,11 @@ export function WorkStackCard({
           {/* ===================== MOBILE & TABLET LAYOUT (< lg) ===================== */}
           <div className="relative z-10 flex flex-col gap-5 p-4 sm:p-6 lg:hidden">
             {/* 1. Preview Frame */}
-            <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/20 bg-surface-dark">
+            <Link
+              to={`/karya/${work.id}`}
+              aria-label={`Baca studi kasus ${work.title}`}
+              className="block aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/20 bg-surface-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
               {hasPreviewImage ? (
                 <img
                   src={work.previewImage}
@@ -197,7 +201,7 @@ export function WorkStackCard({
               ) : (
                 <CodedCmsPreview compact />
               )}
-            </div>
+            </Link>
 
             {/* 2. Clear Reading Hierarchy: Index + Year -> Title -> Category -> Summary */}
             <div>
@@ -273,7 +277,12 @@ export function WorkStackCard({
 
             {/* Center Column: Framed Preview with Inner Scroll Parallax */}
             <div className="col-span-5 flex items-center">
-              <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/20 bg-surface-dark">
+              <Link
+                to={`/karya/${work.id}`}
+                data-cursor="Lihat Studi Kasus"
+                aria-label={`Baca studi kasus ${work.title}`}
+                className="group/media block aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/20 bg-surface-dark transition-[border-color] duration-300 hover:border-white/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
                 {hasPreviewImage ? (
                   <motion.img
                     src={work.previewImage}
@@ -281,14 +290,14 @@ export function WorkStackCard({
                     loading="lazy"
                     onError={() => setImgError(true)}
                     style={prefersReducedMotion ? undefined : { y: imageY }}
-                    className="h-full w-full scale-[1.08] object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.11] will-change-transform"
+                    className="h-full w-full scale-[1.06] object-cover object-top transition-transform duration-500 ease-out group-hover/media:scale-[1.095] will-change-transform"
                   />
                 ) : (
-                  <div className="h-full w-full">
+                  <div className="h-full w-full transition-transform duration-500 ease-out group-hover/media:scale-[1.02]">
                     <CodedCmsPreview compact />
                   </div>
                 )}
-              </div>
+              </Link>
             </div>
 
             {/* Right Column: Structured Metadata & Action CTA */}
