@@ -49,8 +49,8 @@ export function FaqSection({
           {/* Left Header */}
           <div className="lg:col-span-4">
             <FadeIn>
-              <p className="inline-flex items-center rounded-full border border-border-subtle bg-surface-base px-3 py-1 font-mono text-xs text-brand-accent">
-                05 · Pertanyaan Umum
+              <p className="inline-flex items-center rounded-full border border-border-subtle bg-surface-base px-3.5 py-1 text-xs font-medium text-brand-accent">
+                Pertanyaan Umum
               </p>
               <h2 className="mt-4 text-3xl font-medium tracking-[-0.025em] text-text-primary sm:text-4xl">
                 <RevealText>Hal yang sering ditanyakan</RevealText>

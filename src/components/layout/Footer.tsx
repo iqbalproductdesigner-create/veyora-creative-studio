@@ -6,7 +6,7 @@ import {
   useTransform,
   type MotionValue,
 } from 'framer-motion';
-import { ArrowUpRight, CalendarClock, Copy, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, CalendarClock, Copy, Mail, MessageCircle } from 'lucide-react';
 import { NAV_LINKS } from '../../data/studio';
 import { useCms } from '../../context/CmsContext';
 import { useToast } from '../../context/ToastContext';
@@ -66,14 +66,15 @@ export function Footer({ compactCta = false, stageProgress }: FooterProps) {
         />
       )}
 
-      {/* Subtle Atmospheric Bottom Radial Gradient Glow (Datawizz-inspired deep indigo & warm ember) */}
+      {/* Atmospheric Purple Horizon Glow (Schmidt-inspired horizon sweep in Veyora violet-indigo) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[1]"
         style={{
           background: [
-            'radial-gradient(52% 48% at 54% 92%, rgba(99, 68, 132, 0.34) 0%, rgba(30, 41, 82, 0.22) 42%, transparent 74%)',
-            'radial-gradient(38% 36% at 46% 100%, rgba(168, 74, 88, 0.28) 0%, transparent 68%)',
+            'radial-gradient(92% 62% at 50% 106%, rgba(128, 78, 198, 0.54) 0%, rgba(70, 42, 134, 0.34) 42%, rgba(20, 16, 40, 0.14) 68%, transparent 86%)',
+            'radial-gradient(48% 42% at 86% 96%, rgba(176, 86, 152, 0.34) 0%, transparent 72%)',
+            'radial-gradient(44% 38% at 14% 100%, rgba(84, 72, 178, 0.28) 0%, transparent 70%)',
           ].join(', '),
         }}
       />
@@ -81,14 +82,9 @@ export function Footer({ compactCta = false, stageProgress }: FooterProps) {
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Top Editorial CTA Block */}
         {!compactCta && (
-          <div className="pt-20 pb-14 lg:pt-28 lg:pb-16">
+          <div className="pt-20 pb-12 lg:pt-28 lg:pb-16">
             <FadeIn>
-              <p className="inline-flex items-center gap-2 font-mono text-xs text-white/60">
-                <span className="h-1.5 w-1.5 rounded-full bg-white/50" aria-hidden="true" />
-                <span>Mulai Diskusi · {studio.location}</span>
-              </p>
-
-              <h2 className="mt-5 max-w-3xl text-3xl leading-[1.16] font-medium tracking-[-0.03em] text-white sm:text-4xl lg:text-[46px]">
+              <h2 className="max-w-3xl text-3xl leading-[1.15] font-medium tracking-[-0.03em] text-white sm:text-4xl lg:text-[46px]">
                 Punya proyek atau ingin{' '}
                 <span className="text-white/50">
                   diskusi kebutuhan bisnis Anda terlebih dahulu?
@@ -101,7 +97,7 @@ export function Footer({ compactCta = false, stageProgress }: FooterProps) {
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-sm font-medium text-[#09090D] transition-colors duration-200 hover:bg-white/90 active:scale-[0.99]"
+                    className="group inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white px-5 text-sm font-medium text-[#09090D] transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-white/90 active:scale-[0.98]"
                   >
                     <MessageCircle size={15} strokeWidth={1.75} />
                     <span>Chat WhatsApp</span>
@@ -115,7 +111,7 @@ export function Footer({ compactCta = false, stageProgress }: FooterProps) {
 
                 <a
                   href={emailHref}
-                  className="group inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/5 px-5 text-sm font-medium text-white backdrop-blur-xs transition-colors duration-200 hover:border-white/40 hover:bg-white/10 active:scale-[0.99]"
+                  className="group inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/5 px-5 text-sm font-medium text-white backdrop-blur-xs transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/10 active:scale-[0.98]"
                 >
                   <Mail size={15} strokeWidth={1.5} />
                   <span>Kirim Email</span>
@@ -128,7 +124,7 @@ export function Footer({ compactCta = false, stageProgress }: FooterProps) {
 
                 <Link
                   to="/konsultasi"
-                  className="group inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 px-5 text-sm font-medium text-white/80 transition-colors duration-200 hover:border-white/35 hover:text-white active:scale-[0.99]"
+                  className="group inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 px-5 text-sm font-medium text-white/80 transition-[border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-white/35 hover:text-white active:scale-[0.98]"
                 >
                   <CalendarClock size={15} strokeWidth={1.5} />
                   <span>Jadwal Offline</span>
@@ -138,87 +134,119 @@ export function Footer({ compactCta = false, stageProgress }: FooterProps) {
           </div>
         )}
 
-        {/* Middle Contact & Horizontal Navigation Row (Clean Datawizz Rhythm) */}
+        {/* Schmidt-Inspired 2-Column Footer Row: Stacked Nav (Left) | Icons & Contact Stack (Right) */}
         <div
-          className={`flex flex-col justify-between gap-8 border-t border-white/10 py-10 md:flex-row md:items-end ${
+          className={`flex flex-col justify-between gap-10 border-t border-white/10 py-10 md:flex-row md:items-start md:py-12 ${
             compactCta ? 'pt-14' : ''
           }`}
         >
-          <div className="space-y-2.5">
-            <p className="text-xs text-white/45">Hubungi langsung:</p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <div className="inline-flex items-center gap-2">
-                <a
-                  href={emailHref}
-                  className="group inline-flex items-center gap-1.5 text-sm font-medium text-white transition-colors hover:text-white/80 sm:text-base"
-                >
-                  <span>{studio.contact.email}</span>
-                  <ArrowUpRight
-                    size={15}
-                    strokeWidth={1.5}
-                    className="text-white/60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  aria-label="Salin alamat email studio"
-                  className="inline-flex h-7 items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 text-[11px] font-medium text-white/75 transition-colors duration-200 hover:border-white/35 hover:bg-white/10 hover:text-white active:scale-[0.98]"
-                >
-                  <Copy size={11} strokeWidth={1.5} />
-                  <span>Salin</span>
-                </button>
-              </div>
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-mono text-sm tabular-nums text-white/75 transition-colors hover:text-white"
-              >
-                <span>{studio.contact.whatsappDisplay}</span>
-              </a>
-            </div>
-            <p className="inline-flex items-center gap-1.5 text-xs text-white/50">
-              <MapPin size={13} strokeWidth={1.5} className="shrink-0" />
-              <span>{studio.serviceArea}</span>
-            </p>
-          </div>
-
-          <nav aria-label="Navigasi footer" className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          {/* Left: Vertical Editorial Navigation */}
+          <nav aria-label="Navigasi footer" className="flex flex-col items-start gap-2.5">
             {NAV_LINKS.map((item) => (
               <Link
                 key={item.href}
                 to={item.href}
-                className="text-sm font-medium text-white/75 transition-colors duration-200 hover:text-white"
+                className="text-base font-medium text-white/85 transition-[color,transform] duration-200 hover:translate-x-1 hover:text-white sm:text-[17px]"
               >
                 {item.label}
               </Link>
             ))}
             <Link
               to="/konsultasi"
-              className="text-sm font-medium text-white/75 transition-colors duration-200 hover:text-white"
+              className="text-base font-medium text-white/85 transition-[color,transform] duration-200 hover:translate-x-1 hover:text-white sm:text-[17px]"
             >
-              Konsultasi
+              Konsultasi Offline
             </Link>
           </nav>
+
+          {/* Right: Crisp Contact Icon Row + Right-Aligned Direct Contact Stack */}
+          <div className="flex flex-col items-start gap-4 md:items-end md:text-right">
+            {/* Compact Icon Cluster (WhatsApp, Email, Copy Email, Offline Schedule) */}
+            <div className="flex items-center gap-2.5">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Hubungi Veyora via WhatsApp"
+                title="WhatsApp"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#09090D] active:scale-95"
+              >
+                <MessageCircle size={18} strokeWidth={1.6} />
+              </a>
+
+              <a
+                href={emailHref}
+                aria-label="Kirim Email ke Veyora"
+                title="Kirim Email"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#09090D] active:scale-95"
+              >
+                <Mail size={18} strokeWidth={1.6} />
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                aria-label="Salin alamat email studio"
+                title="Salin Email"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#09090D] active:scale-95"
+              >
+                <Copy size={17} strokeWidth={1.6} />
+              </button>
+
+              <Link
+                to="/konsultasi"
+                aria-label="Ajukan Jadwal Konsultasi Offline"
+                title="Jadwal Konsultasi Offline"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-white transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white hover:text-[#09090D] active:scale-95"
+              >
+                <CalendarClock size={18} strokeWidth={1.6} />
+              </Link>
+            </div>
+
+            {/* Clean Contact Info Stack */}
+            <div className="space-y-1.5 text-sm">
+              <p className="text-white/85">
+                <span className="text-white/50">E-mail: </span>
+                <a
+                  href={emailHref}
+                  className="font-medium text-white transition-colors hover:text-white/80"
+                >
+                  {studio.contact.email}
+                </a>
+              </p>
+              <p>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-sm tabular-nums text-white/80 transition-colors hover:text-white"
+                >
+                  {studio.contact.whatsappDisplay}
+                </a>
+              </p>
+              <p className="max-w-xs text-xs leading-[1.55] text-white/50 md:ml-auto">
+                {studio.location} · {studio.serviceArea}
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Giant Editorial Wordmark Anchor */}
-        <div className="flex items-center justify-center gap-4 pt-6 pb-8 select-none sm:gap-6 sm:pt-8 sm:pb-10">
+        {/* Giant Editorial Wordmark Anchor Riding the Purple Horizon Glow */}
+        <div className="flex items-center justify-center gap-4 pt-4 pb-8 select-none sm:gap-6 sm:pt-6 sm:pb-10">
           <img
             src="/logo-veyora-white.svg"
             alt="Logo Veyora Creative Studio"
-            width={112}
-            height={112}
-            className="h-[clamp(2.5rem,9.8vw,6.5rem)] w-[clamp(2.5rem,9.8vw,6.5rem)] shrink-0 object-contain"
+            width={116}
+            height={116}
+            className="h-[clamp(2.6rem,10.2vw,6.8rem)] w-[clamp(2.6rem,10.2vw,6.8rem)] shrink-0 object-contain opacity-95"
           />
-          <span className="text-[clamp(3.2rem,13vw,8.75rem)] leading-[0.88] font-semibold tracking-[-0.04em] text-white">
+          <span className="text-[clamp(3.4rem,13.5vw,9.2rem)] leading-[0.86] font-semibold tracking-[-0.04em] text-white/95">
             {studio.wordmark.toLowerCase()}
           </span>
         </div>
 
         {/* Bottom Copyright Strip */}
-        <div className="flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-white/10 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {studio.name}. Seluruh hak cipta dilindungi.
           </p>

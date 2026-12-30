@@ -57,13 +57,15 @@ export function HomePage() {
       <main>
         <HeroSection />
 
-        <AboutSection
-          contentScale={aboutRecedeScale}
-          contentOpacity={aboutRecedeOpacity}
-        />
+        <div className="relative bg-[#09090D]">
+          <AboutSection
+            contentScale={aboutRecedeScale}
+            contentOpacity={aboutRecedeOpacity}
+          />
 
-        <div ref={worksBoundaryRef}>
-          <SelectedWorksSection stageProgress={worksStageProgress} />
+          <div ref={worksBoundaryRef}>
+            <SelectedWorksSection stageProgress={worksStageProgress} />
+          </div>
         </div>
 
         <ServicesSection />

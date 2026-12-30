@@ -31,8 +31,8 @@ export function ServicesSection() {
         {/* Header */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="inline-flex items-center rounded-full border border-border-subtle bg-surface-base px-3 py-1 font-mono text-xs text-brand-accent">
-              03 · Layanan Kami
+            <p className="inline-flex items-center rounded-full border border-border-subtle bg-surface-base px-3.5 py-1 text-xs font-medium text-brand-accent">
+              Layanan Kami
             </p>
             <h2 className="mt-4 text-3xl font-medium tracking-[-0.025em] text-text-primary sm:text-4xl">
               <RevealText>Tiga pilar layanan dengan paket transparan</RevealText>

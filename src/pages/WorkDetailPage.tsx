@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import {
   motion,
@@ -12,14 +12,17 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Globe,
+  Layers,
   Lock,
   MessageCircle,
+  PenTool,
 } from 'lucide-react';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
-import { BottomEdgeBlur } from '../components/layout/BottomEdgeBlur';
 import { CodedCmsPreview } from '../components/work/WorkPreviewVisual';
 import { FadeIn } from '../components/motion/FadeIn';
+import { Magnetic } from '../components/motion/Magnetic';
 import { RevealText } from '../components/motion/RevealText';
 import {
   EDITORIAL_EASE,
@@ -30,9 +33,14 @@ import {
 import { useCms } from '../context/CmsContext';
 import { buildGeneralWhatsAppUrl } from '../utils/checkoutLinks';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { gsap } from '../lib/gsap';
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
+function getServiceIcon(slug: string) {
+  if (slug.includes('ui-ux') || slug.includes('sistem')) return Layers;
+  if (slug.includes('brand') || slug.includes('visual')) return PenTool;
+  return Globe;
+}
 
 export function WorkDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -40,10 +48,8 @@ export function WorkDetailPage() {
   const work = works.find((item) => item.id === id);
   const [imgError, setImgError] = useState(false);
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const previewFrameRef = useRef<HTMLDivElement>(null);
-  const previewImgRef = useRef<HTMLImageElement>(null);
 
-  // Deterministic window scrollY (0px -> 420px) so initial load ALWAYS starts wide & full-bleed
+  // Deterministic window scrollY (0px -> 420px) so initial load ALWAYS starts wide & shrinks cleanly on scroll
   const { scrollY } = useScroll();
   const smoothScrollY = useSpring(scrollY, {
     stiffness: 85,
@@ -52,7 +58,7 @@ export function WorkDetailPage() {
     restDelta: 0.001,
   });
 
-  const previewScale = useTransform(smoothScrollY, [0, 420], [1.16, 1], {
+  const previewScale = useTransform(smoothScrollY, [0, 420], [1.12, 1], {
     ease: easeOutCubic,
   });
   const previewRadius = useTransform(smoothScrollY, [0, 420], [4, 20], {
@@ -63,34 +69,6 @@ export function WorkDetailPage() {
     setImgError(false);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [id]);
-
-  // GSAP ScrollTrigger subtle vertical depth parallax on the inner hero image (isolated from outer Framer Motion scale)
-  useEffect(() => {
-    const frameEl = previewFrameRef.current;
-    const imgEl = previewImgRef.current;
-    if (!frameEl || !imgEl) return;
-
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(
-        imgEl,
-        { yPercent: -3.5, scale: 1.07 },
-        {
-          yPercent: 3.5,
-          scale: 1.02,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: frameEl,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        }
-      );
-    });
-
-    return () => mm.revert();
-  }, [id, imgError]);
 
   usePageMeta({
     title: work
@@ -133,15 +111,9 @@ export function WorkDetailPage() {
             <span>Kembali ke Karya Pilihan</span>
           </Link>
 
-          {/* Eyebrow + Headline */}
-          <div className="mt-8">
-            <p className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface-muted px-3 py-1 font-mono text-xs text-brand-accent">
-              <span className="tabular-nums">{work.index}</span>
-              <span aria-hidden="true">·</span>
-              <span>Studi Kasus</span>
-            </p>
-
-            <h1 className="mt-4 max-w-4xl text-3xl leading-[1.12] font-medium tracking-[-0.03em] text-text-primary sm:text-5xl lg:text-[52px]">
+          {/* Headline (clean, zero generic number prefix) */}
+          <div className="mt-6">
+            <h1 className="max-w-4xl text-3xl leading-[1.12] font-medium tracking-[-0.03em] text-text-primary sm:text-5xl lg:text-[52px]">
               <RevealText immediate>{work.title}</RevealText>
             </h1>
           </div>
@@ -201,10 +173,9 @@ export function WorkDetailPage() {
             </FadeIn>
           </div>
 
-          {/* ===================== 2. FULL-BLEED TO FRAMED HERO PREVIEW (SCROLL-LINKED) ===================== */}
+          {/* ===================== 2. FULL IMAGE HERO PREVIEW (UNMASKED + SCROLL SHRINK) ===================== */}
           <div className="mt-10 lg:mt-14">
             <motion.div
-              ref={previewFrameRef}
               style={
                 prefersReducedMotion
                   ? undefined
@@ -214,18 +185,17 @@ export function WorkDetailPage() {
                       transformOrigin: 'top center',
                     }
               }
-              className="aspect-[16/10] w-full overflow-hidden rounded-2xl shadow-[0_20px_56px_rgba(11,11,13,0.09)] will-change-transform"
+              className="w-full overflow-hidden rounded-2xl will-change-transform"
             >
               {hasPreviewImage ? (
                 <img
-                  ref={previewImgRef}
                   src={work.previewImage}
                   alt={`Tampilan utama proyek ${work.title}`}
                   onError={() => setImgError(true)}
-                  className="h-full w-full object-cover object-top will-change-transform"
+                  className="block h-auto w-full"
                 />
               ) : (
-                <div className="h-full w-full bg-surface-base">
+                <div className="aspect-[16/10] w-full bg-surface-base">
                   <CodedCmsPreview />
                 </div>
               )}
@@ -503,12 +473,22 @@ export function WorkDetailPage() {
 
             {/* ===================== 7. RELATED SERVICES CONVERSION STRIP ===================== */}
             <FadeIn delay={0.1} className="mt-14">
-              <div className="rounded-2xl bg-brand-primary p-7 text-text-on-dark sm:p-10">
-                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#09090D] p-7 text-text-on-dark sm:p-10">
+                {/* Signature Veyora Atmospheric Purple-Indigo Glow */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-0"
+                  style={{
+                    background: [
+                      'radial-gradient(64% 80% at 82% 108%, rgba(128, 78, 198, 0.5) 0%, rgba(70, 42, 134, 0.28) 45%, transparent 78%)',
+                      'radial-gradient(45% 60% at 18% 0%, rgba(164, 72, 140, 0.22) 0%, transparent 72%)',
+                    ].join(', '),
+                  }}
+                />
+
+                <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                   <div className="lg:col-span-7">
-                    <p className="font-mono text-xs text-text-on-dark-secondary">
-                      Butuh Proyek Serupa?
-                    </p>
+                    <p className="text-xs font-medium text-white/65">Butuh Proyek Serupa?</p>
                     <h3 className="mt-2 text-2xl font-medium tracking-[-0.02em] text-text-on-dark sm:text-3xl">
                       Bangun produk digital bisnis Anda dengan struktur yang sama
                     </h3>
@@ -518,32 +498,43 @@ export function WorkDetailPage() {
                     </p>
                   </div>
 
-                  <div className="flex flex-col gap-3 lg:col-span-5 lg:items-end">
+                  <div className="flex flex-col gap-3.5 lg:col-span-5 lg:items-end">
                     <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:flex-wrap lg:justify-end">
-                      {relatedServices.map((svc) => (
-                        <Link
-                          key={svc.slug}
-                          to={`/layanan/${svc.slug}`}
-                          className="group inline-flex h-11 items-center justify-between gap-2 rounded-lg bg-surface-base px-4 text-sm font-medium text-text-primary transition-colors duration-200 hover:bg-surface-muted"
-                        >
-                          <span>{svc.shortName}</span>
-                          <ArrowRight
-                            size={15}
-                            strokeWidth={1.5}
-                            className="transition-transform duration-200 group-hover:translate-x-0.5"
-                          />
-                        </Link>
-                      ))}
+                      {relatedServices.map((svc) => {
+                        const ServiceIcon = getServiceIcon(svc.slug);
+                        return (
+                          <Magnetic key={svc.slug} strength={0.14} className="w-full sm:w-auto">
+                            <Link
+                              to={`/layanan/${svc.slug}`}
+                              className="group inline-flex h-11 w-full items-center justify-between gap-2.5 rounded-full bg-white px-5 text-sm font-medium text-[#09090D] transition-[background-color,transform] duration-200 hover:-translate-y-0.5 hover:bg-surface-muted active:scale-[0.98] sm:w-auto"
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <ServiceIcon size={15} strokeWidth={1.6} className="text-[#09090D]/75" />
+                                <span>{svc.shortName}</span>
+                              </span>
+                              <ArrowRight
+                                size={15}
+                                strokeWidth={1.6}
+                                className="transition-transform duration-200 group-hover:translate-x-0.5"
+                              />
+                            </Link>
+                          </Magnetic>
+                        );
+                      })}
                     </div>
                     <a
                       href={buildGeneralWhatsAppUrl(`proyek serupa ${work.title}`)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-xs font-medium text-text-on-dark-secondary transition-colors hover:text-text-on-dark"
+                      className="group inline-flex items-center gap-2 text-xs font-medium text-white/75 transition-colors hover:text-white"
                     >
                       <MessageCircle size={14} strokeWidth={1.5} />
                       <span>Atau konsultasi langsung via WhatsApp</span>
-                      <ArrowUpRight size={14} strokeWidth={1.5} />
+                      <ArrowUpRight
+                        size={14}
+                        strokeWidth={1.5}
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
                     </a>
                   </div>
                 </div>
@@ -621,7 +612,6 @@ export function WorkDetailPage() {
       </main>
 
       <Footer compactCta />
-      <BottomEdgeBlur />
     </div>
   );
 }

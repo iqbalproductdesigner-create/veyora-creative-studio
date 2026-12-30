@@ -18,29 +18,68 @@ const STATEMENT_TEXT =
 
 const ENTERPRISE_TRACK_RECORD = [
   {
-    short: 'Regist ERP (130+ Menu)',
-    name: 'Regist ERP (130+ menu)',
-    detail: 'ERP internal terpusat mencakup Sales, Inventory, Purchasing, Scheduling, Finance, dan Billing.',
+    id: 'regist-erp',
+    short: 'Regist ERP',
+    name: 'Regist ERP (130+ Menu)',
+    domain: 'Enterprise ERP',
+    detail:
+      'ERP internal terpusat mencakup Sales, Inventory, Purchasing, Customer Service, Scheduling, Technician, Finance & Billing, hingga Contract History.',
   },
   {
+    id: 'hcis-hris',
     short: 'HCIS / HRIS',
     name: 'HCIS / HRIS Platform',
-    detail: 'Manajemen siklus hidup karyawan, Learning, Performance, Asset Management, dan Approval Center.',
+    domain: 'Human Capital',
+    detail:
+      'Manajemen siklus hidup karyawan, Learning Management (LMS), Performance Management (PMS), Asset Management, dan Approval Center.',
   },
   {
+    id: 'vss-ai',
     short: 'VSS AI Verifier',
     name: 'VSS AI Verifier & DMS',
-    detail: 'Monitoring operasional tambang berbasis sensor & verifikasi AI untuk keselamatan operator dan perawatan.',
+    domain: 'Mining & AI Monitoring',
+    detail:
+      'Monitoring operasional tambang berbasis sensor & verifikasi AI untuk deteksi kantuk, merokok, operator, perawatan armada, dan API monitoring.',
   },
   {
-    short: 'My Task Multi-Role',
+    id: 'my-task',
+    short: 'My Task',
     name: 'My Task Multi-Role',
-    detail: 'Aplikasi manajemen tugas, absensi, dan laporan aktivitas untuk Super Admin, Client Admin, dan Staff.',
+    domain: 'Task Management',
+    detail:
+      'Aplikasi web manajemen aktivitas & tugas karyawan multi-role (Super Admin, Client Admin, Staff) dengan absensi dan laporan kustom.',
   },
   {
+    id: 'maritime',
     short: 'Maritime System',
     name: 'Maritime Management System',
-    detail: 'Sistem operasional ship bunkering, transportasi minyak, pengelolaan stok, dan manajemen invoice.',
+    domain: 'Maritime Operations',
+    detail:
+      'Sistem operasional enterprise untuk ship bunkering, transportasi minyak, pengelolaan stok, dan manajemen invoice.',
+  },
+  {
+    id: 'fleet-iot',
+    short: 'Fleet & IoT Monitoring',
+    name: 'Fleet, Forestry & IoT Monitoring',
+    domain: 'IoT & Telemetry',
+    detail:
+      'Dashboard operasional berbasis sensor untuk pemantauan armada, perangkat IoT, serta aplikasi operasional sektor kehutanan & pertambangan.',
+  },
+  {
+    id: 'pure-perfume',
+    short: 'Pure Perfume',
+    name: 'Pure Perfume',
+    domain: 'Brand & Motion',
+    detail:
+      'Pengembangan arah visual brand, katalog Shopee, kemasan, storyboard, hingga motion graphic ads dan video promosi produk parfum.',
+  },
+  {
+    id: 'sniff-peak',
+    short: 'Sniff Peak',
+    name: 'Sniff Peak',
+    domain: 'Brand Identity',
+    detail:
+      'Perancangan identitas brand parfum dari nol meliputi logo, arah visual, desain kemasan, dan presentasi produk.',
   },
 ] as const;
 
@@ -81,6 +120,7 @@ export function AboutSection({
   const marqueeTrackRef = useRef<HTMLDivElement>(null);
   const marqueeTweenRef = useRef<gsap.core.Tween | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [highlightedProjectId, setHighlightedProjectId] = useState<string | null>(null);
   const prefersReducedMotion = Boolean(useReducedMotion());
 
   const { scrollYProgress } = useScroll({
@@ -100,7 +140,7 @@ export function AboutSection({
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       marqueeTweenRef.current = gsap.to(trackEl, {
         xPercent: -50,
-        duration: 24,
+        duration: 30,
         ease: 'none',
         repeat: -1,
       });
@@ -116,7 +156,7 @@ export function AboutSection({
   const handleMarqueeSlow = () => {
     if (!marqueeTweenRef.current) return;
     gsap.to(marqueeTweenRef.current, {
-      timeScale: 0.22,
+      timeScale: 0.2,
       duration: 0.6,
       ease: 'power2.out',
       overwrite: true,
@@ -142,14 +182,40 @@ export function AboutSection({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drawerOpen]);
 
+  useEffect(() => {
+    if (!drawerOpen || !highlightedProjectId) return;
+    const timer = window.setTimeout(() => {
+      const target = document.getElementById(`track-record-${highlightedProjectId}`);
+      target?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [drawerOpen, highlightedProjectId]);
+
+  const openProjectDetail = (projectId: string) => {
+    setHighlightedProjectId(projectId);
+    setDrawerOpen(true);
+  };
+
   const whatsappUrl = buildGeneralWhatsAppUrl('profil & rencana proyek bersama Veyora');
 
   return (
     <section
       id="tentang"
       data-nav-theme="dark"
-      className="scroll-mt-20 border-t border-white/10 bg-brand-primary py-24 text-text-on-dark sm:py-32 lg:py-40"
+      className="relative z-0 scroll-mt-20 border-t border-white/10 bg-[#09090D] py-24 text-text-on-dark sm:py-32 lg:py-40"
     >
+      {/* Signature Atmospheric Purple-Indigo Glow extending cleanly behind the next section's diagonal mask */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -bottom-56 z-0"
+        style={{
+          background: [
+            'radial-gradient(62% 48% at 50% 68%, rgba(120, 72, 184, 0.36) 0%, rgba(52, 40, 114, 0.22) 44%, transparent 76%)',
+            'radial-gradient(48% 36% at 54% 80%, rgba(168, 76, 142, 0.24) 0%, transparent 72%)',
+          ].join(', '),
+        }}
+      />
+
       <motion.div
         style={
           prefersReducedMotion || (!contentOpacity && !contentScale && !contentY)
@@ -161,11 +227,11 @@ export function AboutSection({
                 transformOrigin: 'center bottom',
               }
         }
-        className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8 will-change-transform"
+        className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8 will-change-transform"
       >
-        {/* Eyebrow Pill */}
-        <p className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-3.5 py-1 font-mono text-xs text-white/70">
-          01 · Tentang Veyora
+        {/* Clean Eyebrow Pill (no generic number prefix) */}
+        <p className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-xs font-medium text-white/75">
+          Tentang Veyora
         </p>
 
         {/* Centered Editorial Scroll-Reveal Statement */}
@@ -191,7 +257,7 @@ export function AboutSection({
           </p>
         </div>
 
-        {/* Soft Edge-Faded Running Marquee: Real Enterprise Credentials */}
+        {/* Interactive Running Badge Marquee: Real Experience & Projects */}
         <div
           onMouseEnter={handleMarqueeSlow}
           onMouseLeave={handleMarqueeResume}
@@ -200,17 +266,22 @@ export function AboutSection({
           className="mx-auto mt-12 max-w-3xl overflow-hidden py-2"
           style={{
             WebkitMaskImage:
-              'linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)',
+              'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
             maskImage:
-              'linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)',
+              'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
           }}
         >
           {prefersReducedMotion ? (
-            <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-medium text-white/60 sm:gap-x-8 sm:text-sm">
+            <ul className="flex flex-wrap items-center justify-center gap-2.5">
               {ENTERPRISE_TRACK_RECORD.map((item) => (
-                <li key={item.short} className="inline-flex items-center gap-2 whitespace-nowrap">
-                  <span className="h-1 w-1 rounded-full bg-white/35" aria-hidden="true" />
-                  <span>{item.short}</span>
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => openProjectDetail(item.id)}
+                    className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-medium text-white/85 transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/[0.14] hover:text-white active:scale-[0.98]"
+                  >
+                    <span>{item.short}</span>
+                  </button>
                 </li>
               ))}
             </ul>
@@ -220,15 +291,23 @@ export function AboutSection({
                 <ul
                   key={dupIndex}
                   aria-hidden={dupIndex === 1 ? 'true' : undefined}
-                  className="flex shrink-0 items-center gap-7 pr-7 text-xs font-medium text-white/60 sm:gap-9 sm:pr-9 sm:text-sm"
+                  className="flex shrink-0 items-center gap-3 pr-3"
                 >
                   {ENTERPRISE_TRACK_RECORD.map((item) => (
-                    <li
-                      key={`${dupIndex}-${item.short}`}
-                      className="inline-flex items-center gap-2.5 whitespace-nowrap transition-colors duration-200 hover:text-white/95"
-                    >
-                      <span className="h-1 w-1 rounded-full bg-white/35" aria-hidden="true" />
-                      <span>{item.short}</span>
+                    <li key={`${dupIndex}-${item.id}`}>
+                      <button
+                        type="button"
+                        tabIndex={dupIndex === 1 ? -1 : 0}
+                        onClick={() => openProjectDetail(item.id)}
+                        className="group/pill inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-medium text-white/85 backdrop-blur-xs transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/[0.14] hover:text-white active:scale-[0.97]"
+                      >
+                        <span>{item.short}</span>
+                        <ArrowUpRight
+                          size={12}
+                          strokeWidth={1.5}
+                          className="text-white/45 transition-transform duration-200 group-hover/pill:translate-x-0.5 group-hover/pill:-translate-y-0.5 group-hover/pill:text-white"
+                        />
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -256,11 +335,14 @@ export function AboutSection({
 
           <button
             type="button"
-            onClick={() => setDrawerOpen(true)}
+            onClick={() => {
+              setHighlightedProjectId(null);
+              setDrawerOpen(true);
+            }}
             data-testid="open-profile-drawer"
-            className="group inline-flex h-10 items-center gap-2 rounded-full border border-white/25 px-5 text-xs font-medium tracking-[0.06em] text-white uppercase transition-colors duration-200 hover:bg-white hover:text-[#0B0B0D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="group inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-white/[0.04] px-5 text-xs font-medium text-white transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-[#0B0B0D] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <span>Profil Lengkap</span>
+            <span>Profil &amp; Pengalaman</span>
             <ArrowUpRight
               size={14}
               strokeWidth={1.5}
@@ -270,7 +352,7 @@ export function AboutSection({
         </div>
       </motion.div>
 
-      {/* Slide-Over Drawer: Profil Lengkap */}
+      {/* Slide-Over Drawer: Profil Lengkap & Rekam Jejak Proyek */}
       <AnimatePresence>
         {drawerOpen && (
           <div
@@ -303,7 +385,7 @@ export function AboutSection({
               {/* Drawer Header */}
               <div className="flex items-center justify-between border-b border-border-subtle px-6 py-5">
                 <div>
-                  <p className="font-mono text-[11px] text-brand-accent">PROFIL STUDIO &amp; FOUNDER</p>
+                  <p className="text-xs font-medium text-brand-accent">Profil Studio &amp; Founder</p>
                   <h3 id="profile-drawer-title" className="mt-1 text-lg font-medium text-text-primary">
                     {studio.founder.name}
                   </h3>
@@ -330,25 +412,39 @@ export function AboutSection({
                 </section>
 
                 <section className="mt-8 border-t border-border-subtle pt-6">
-                  <p className="text-xs font-medium text-brand-accent">
-                    Rekam Jejak Sistem Enterprise
-                  </p>
-                  <ul className="mt-4 divide-y divide-border-subtle">
-                    {ENTERPRISE_TRACK_RECORD.map((item, idx) => (
-                      <li key={item.name} className="py-3.5 first:pt-0 last:pb-0">
-                        <div className="flex items-baseline gap-3">
-                          <span className="font-mono text-xs tabular-nums text-brand-accent">
-                            0{idx + 1}
-                          </span>
-                          <div>
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-medium text-brand-accent">
+                      Rekam Jejak Proyek Enterprise &amp; Brand
+                    </p>
+                    <span className="font-mono text-[11px] tabular-nums text-text-secondary">
+                      {ENTERPRISE_TRACK_RECORD.length} Proyek
+                    </span>
+                  </div>
+                  <ul className="mt-4 space-y-2.5">
+                    {ENTERPRISE_TRACK_RECORD.map((item) => {
+                      const isHighlighted = highlightedProjectId === item.id;
+                      return (
+                        <li
+                          key={item.id}
+                          id={`track-record-${item.id}`}
+                          className={`rounded-xl border p-3.5 transition-colors duration-200 ${
+                            isHighlighted
+                              ? 'border-brand-primary bg-surface-muted'
+                              : 'border-border-subtle bg-surface-base'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
                             <p className="text-sm font-medium text-text-primary">{item.name}</p>
-                            <p className="mt-0.5 text-xs leading-relaxed text-text-secondary">
-                              {item.detail}
-                            </p>
+                            <span className="shrink-0 rounded-full border border-border-subtle bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-brand-accent">
+                              {item.domain}
+                            </span>
                           </div>
-                        </div>
-                      </li>
-                    ))}
+                          <p className="mt-1.5 text-xs leading-[1.55] text-text-secondary">
+                            {item.detail}
+                          </p>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </section>
               </div>

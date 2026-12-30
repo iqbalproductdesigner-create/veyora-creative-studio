@@ -57,18 +57,8 @@ export function HeroSection() {
         />
       </motion.div>
 
-      {/* Top Spacer for Fixed Transparent Navbar + Subtle Eyebrow */}
-      <motion.div
-        style={prefersReducedMotion ? undefined : { opacity: contentOpacity }}
-        className="relative z-10 mx-auto w-full max-w-6xl px-4 pt-24 sm:px-6 lg:px-8 lg:pt-28"
-      >
-        <FadeIn immediate y={10}>
-          <div className="inline-flex items-center gap-2.5 text-xs font-medium text-text-on-dark-secondary">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand-accent" aria-hidden="true" />
-            <span>Digital Product &amp; Web Studio · Sukabumi</span>
-          </div>
-        </FadeIn>
-      </motion.div>
+      {/* Top Spacer for Fixed Transparent Navbar */}
+      <div className="h-20 shrink-0 lg:h-24" aria-hidden="true" />
 
       {/* Bottom-Anchored Editorial Composition */}
       <motion.div

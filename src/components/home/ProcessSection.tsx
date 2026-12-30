@@ -24,8 +24,8 @@ export function ProcessSection() {
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
         {/* Centered Editorial Header */}
         <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex items-center rounded-full border border-border-subtle bg-surface-muted px-3.5 py-1 font-mono text-xs text-brand-accent">
-            04 · Alur Kerja
+          <p className="inline-flex items-center rounded-full border border-border-subtle bg-surface-muted px-3.5 py-1 text-xs font-medium text-brand-accent">
+            Alur Kerja
           </p>
           <h2 className="mt-4 text-3xl font-medium tracking-[-0.025em] text-text-primary sm:text-4xl">
             <RevealText>

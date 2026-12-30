@@ -44,7 +44,9 @@ export function SelectedWorksSection({ stageProgress }: SelectedWorksSectionProp
     <section
       id="karya"
       data-nav-theme="light"
-      className="relative scroll-mt-20 border-b border-border-subtle bg-brand-primary text-text-primary"
+      className={`relative z-10 scroll-mt-20 border-b border-border-subtle text-text-primary ${
+        shouldAnimateStage ? 'bg-transparent' : 'bg-surface-base'
+      }`}
     >
       {/* Diagonal Clip-Path White Curtain Backdrop (keeps sibling sticky cards working cleanly) */}
       <motion.div
@@ -67,8 +69,8 @@ export function SelectedWorksSection({ stageProgress }: SelectedWorksSectionProp
           className="flex flex-col justify-between gap-6 border-b border-border-subtle pb-10 md:flex-row md:items-end will-change-transform"
         >
           <div>
-            <p className="inline-flex items-center rounded-full border border-border-subtle bg-surface-muted px-3 py-1 font-mono text-xs text-brand-accent">
-              02 · Karya Pilihan
+            <p className="inline-flex items-center rounded-full border border-border-subtle bg-surface-muted px-3.5 py-1 text-xs font-medium text-brand-accent">
+              Karya Pilihan
             </p>
             <h2 className="mt-4 text-3xl font-medium tracking-[-0.025em] text-text-primary sm:text-4xl">
               <RevealText>

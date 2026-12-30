@@ -49,16 +49,19 @@ export function WorkStackCard({
   const enterY = useTransform(entryProgress, [0, 1], [index === 0 ? 24 : 56, 0]);
   const enterScale = useTransform(entryProgress, [0, 1], [0.95, 1]);
 
-  // 3. Inner visual parallax inside the center preview frame
+  // 3. Inner visual parallax inside the preview frame (both desktop & mobile)
   const { scrollYProgress: parallaxProgress } = useScroll({
     target: cardTrackRef,
     offset: ['start end', 'end start'],
   });
   const imageY = useTransform(parallaxProgress, [0, 1], [-18, 18]);
+  const mobileImageY = useTransform(parallaxProgress, [0, 1], [-12, 12]);
 
-  const stickyTopPx = 96 + index * 24;
+  const stickyTopDesktopPx = 96 + index * 24;
+  const stickyTopMobilePx = 72 + index * 14;
   const trackStyle = {
-    '--card-sticky-top': `${stickyTopPx}px`,
+    '--card-sticky-top': `${stickyTopDesktopPx}px`,
+    '--card-sticky-top-mobile': `${stickyTopMobilePx}px`,
     zIndex: index + 1,
   } as CSSProperties;
 
@@ -117,7 +120,7 @@ export function WorkStackCard({
     <div
       ref={cardTrackRef}
       style={trackStyle}
-      className="relative mb-6 last:mb-0 lg:sticky lg:top-[var(--card-sticky-top)] lg:mb-24 lg:last:mb-0"
+      className="sticky top-[var(--card-sticky-top-mobile)] mb-12 last:mb-0 lg:top-[var(--card-sticky-top)] lg:mb-24 lg:last:mb-0"
     >
       {/* Outer motion layer handles stacking recession cleanly */}
       <motion.div
@@ -173,30 +176,31 @@ export function WorkStackCard({
             className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-black/35 via-transparent to-black/35 lg:block"
           />
 
-          {/* Recession Scrim Overlay when buried behind newer stacked cards */}
+          {/* Recession Scrim Overlay when buried behind newer stacked cards (desktop & mobile) */}
           {!prefersReducedMotion && !isLast && (
             <motion.div
               aria-hidden="true"
               style={{ opacity: scrimOpacity }}
-              className="pointer-events-none absolute inset-0 z-20 hidden bg-black lg:block"
+              className="pointer-events-none absolute inset-0 z-20 bg-black"
             />
           )}
 
           {/* ===================== MOBILE & TABLET LAYOUT (< lg) ===================== */}
-          <div className="relative z-10 flex flex-col gap-5 p-4 sm:p-6 lg:hidden">
-            {/* 1. Preview Frame */}
+          <div className="relative z-10 flex flex-col gap-4 p-4 sm:gap-5 sm:p-6 lg:hidden">
+            {/* 1. Preview Frame with Inner Scroll Parallax */}
             <Link
               to={`/karya/${work.id}`}
               aria-label={`Baca studi kasus ${work.title}`}
               className="block aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/20 bg-surface-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               {hasPreviewImage ? (
-                <img
+                <motion.img
                   src={work.previewImage}
                   alt={`Tampilan proyek ${work.title}`}
                   loading="lazy"
                   onError={() => setImgError(true)}
-                  className="h-full w-full object-cover object-top"
+                  style={prefersReducedMotion ? undefined : { y: mobileImageY }}
+                  className="h-full w-full scale-[1.07] object-cover object-top will-change-transform"
                 />
               ) : (
                 <CodedCmsPreview compact />
