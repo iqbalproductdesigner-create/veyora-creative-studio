@@ -11,7 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
-import type { WorkDesignDecision, WorkItem } from '../../data/works';
+import type { WorkApproachStep, WorkDesignDecision, WorkItem } from '../../data/works';
 import { ImageUploadField } from './ImageUploadField';
 import { TagChipInput } from './TagChipInput';
 
@@ -124,6 +124,13 @@ export function WorksCmsPanel({ onNotify }: WorksCmsPanelProps) {
         ...editingWork.caseStudy,
         overview: editingWork.caseStudy.overview.trim() || editingWork.summary.trim(),
         deliverables: editingWork.caseStudy.deliverables.filter((d) => d.trim().length > 0),
+        approachIntro: editingWork.caseStudy.approachIntro.trim(),
+        approachSteps: editingWork.caseStudy.approachSteps
+          .filter((s) => s.title.trim().length > 0 || s.detail.trim().length > 0)
+          .map((s) => ({
+            title: s.title.trim(),
+            detail: s.detail.trim(),
+          })),
         designDecisions: editingWork.caseStudy.designDecisions
           .filter((d) => d.title.trim().length > 0 || d.rationale.trim().length > 0)
           .map((d) => ({
@@ -169,6 +176,39 @@ export function WorksCmsPanel({ onNotify }: WorksCmsPanelProps) {
       ? editingWork.relatedServices.filter((s) => s !== slug)
       : [...editingWork.relatedServices, slug];
     setEditingWork({ ...editingWork, relatedServices: next });
+  };
+
+  const updateApproachStep = (idx: number, patch: Partial<WorkApproachStep>) => {
+    if (!editingWork) return;
+    const nextSteps = editingWork.caseStudy.approachSteps.map((s, i) =>
+      i === idx ? { ...s, ...patch } : s
+    );
+    setEditingWork({
+      ...editingWork,
+      caseStudy: { ...editingWork.caseStudy, approachSteps: nextSteps },
+    });
+  };
+
+  const addApproachStep = () => {
+    if (!editingWork) return;
+    setEditingWork({
+      ...editingWork,
+      caseStudy: {
+        ...editingWork.caseStudy,
+        approachSteps: [...editingWork.caseStudy.approachSteps, { title: '', detail: '' }],
+      },
+    });
+  };
+
+  const removeApproachStep = (idx: number) => {
+    if (!editingWork) return;
+    setEditingWork({
+      ...editingWork,
+      caseStudy: {
+        ...editingWork.caseStudy,
+        approachSteps: editingWork.caseStudy.approachSteps.filter((_, i) => i !== idx),
+      },
+    });
   };
 
   const updateDecision = (idx: number, patch: Partial<WorkDesignDecision>) => {
@@ -562,7 +602,109 @@ export function WorksCmsPanel({ onNotify }: WorksCmsPanelProps) {
           </div>
         </section>
 
-        {/* Section 4: Keputusan Desain */}
+        {/* Section 4: Pendekatan Kerja (Masalah & Pendekatan) */}
+        <section className="p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-text-primary">
+                Pendekatan Kerja ({editingWork.caseStudy.approachSteps.length} Tahap)
+              </h3>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                Tampil di section &ldquo;Masalah &amp; Pendekatan&rdquo; pada halaman detail studi
+                kasus (pengantar di kiri dan daftar langkah bernomor 01, 02, dst. di kanan).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={addApproachStep}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-base px-3 text-xs font-medium text-text-primary transition-colors hover:border-brand-primary"
+            >
+              <Plus size={13} strokeWidth={1.75} />
+              <span>Tambah Tahap</span>
+            </button>
+          </div>
+
+          <div className="mt-4">
+            <label className="block text-xs font-medium text-text-primary">
+              Pengantar Pendekatan (Teks di bawah kotak Permasalahan Utama)
+            </label>
+            <textarea
+              rows={2}
+              value={editingWork.caseStudy.approachIntro}
+              onChange={(e) =>
+                setEditingWork({
+                  ...editingWork,
+                  caseStudy: { ...editingWork.caseStudy, approachIntro: e.target.value },
+                })
+              }
+              placeholder="Contoh: Pendekatan kerja terstruktur mulai dari pemetaan masalah hingga implementasi."
+              className="mt-1.5 w-full rounded-lg border border-border-subtle bg-surface-base p-3 text-xs leading-[1.55] text-text-primary focus:border-brand-primary focus:outline-none"
+            />
+          </div>
+
+          <div className="mt-4 space-y-3">
+            {editingWork.caseStudy.approachSteps.map((step, idx) => (
+              <div
+                key={idx}
+                className="rounded-xl border border-border-subtle bg-surface-muted/40 p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tabular-nums text-brand-accent">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-border-subtle bg-surface-base text-[11px] text-text-primary">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span>Tahap Pendekatan</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeApproachStep(idx)}
+                    className="inline-flex items-center gap-1 text-xs text-text-secondary transition-colors hover:text-red-700"
+                  >
+                    <Trash2 size={12} strokeWidth={1.5} />
+                    <span>Hapus</span>
+                  </button>
+                </div>
+
+                <div className="mt-3 grid grid-cols-1 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-text-secondary">
+                      Judul Tahap
+                    </label>
+                    <input
+                      type="text"
+                      value={step.title}
+                      onChange={(e) => updateApproachStep(idx, { title: e.target.value })}
+                      placeholder="Contoh: Discovery & Pemetaan Masalah"
+                      className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-surface-base px-3 text-xs text-text-primary focus:border-brand-primary focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-text-secondary">
+                      Penjelasan Singkat
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={step.detail}
+                      onChange={(e) => updateApproachStep(idx, { detail: e.target.value })}
+                      placeholder="Contoh: Menyelaraskan tujuan bisnis dan kebutuhan pengguna."
+                      className="mt-1 w-full rounded-lg border border-border-subtle bg-surface-base p-2.5 text-xs leading-[1.5] text-text-primary focus:border-brand-primary focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {editingWork.caseStudy.approachSteps.length === 0 && (
+              <div className="rounded-xl border border-dashed border-border-subtle bg-surface-muted/30 p-5 text-center text-xs text-text-secondary">
+                Belum ada tahap pendekatan. Klik{' '}
+                <strong className="font-medium text-text-primary">Tambah Tahap</strong> untuk
+                menambahkan langkah di kolom kanan studi kasus.
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Section 5: Keputusan Desain */}
         <section className="p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
