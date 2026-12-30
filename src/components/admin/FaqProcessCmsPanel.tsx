@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
 import type { FaqItem, ProcessStep } from '../../data/studio';
+import { TagChipInput } from './TagChipInput';
 
 interface FaqProcessCmsPanelProps {
   onNotify: (type: 'success' | 'error', text: string) => void;
@@ -38,11 +39,12 @@ export function FaqProcessCmsPanel({ onNotify }: FaqProcessCmsPanelProps) {
   };
 
   return (
-    <div className="p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-4">
+    <div className="divide-y divide-border-subtle">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
         <div>
           <h2 className="text-sm font-semibold text-text-primary">Alur Kerja &amp; FAQ</h2>
-          <p className="text-xs text-text-secondary">
+          <p className="mt-0.5 text-xs text-text-secondary">
             Kelola 5 tahap proses kerja dan daftar pertanyaan umum yang tampil di homepage.
           </p>
         </div>
@@ -57,12 +59,17 @@ export function FaqProcessCmsPanel({ onNotify }: FaqProcessCmsPanelProps) {
         </button>
       </div>
 
-      {/* FAQ Section */}
-      <div className="mt-6">
+      {/* Section 1: FAQ */}
+      <section className="p-5 sm:p-6">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-text-primary">
-            Daftar FAQ ({faqDraft.length})
-          </h3>
+          <div>
+            <h3 className="text-sm font-semibold text-text-primary">
+              Daftar FAQ ({faqDraft.length})
+            </h3>
+            <p className="mt-0.5 text-xs text-text-secondary">
+              Pertanyaan dan jawaban yang sering diajukan calon klien.
+            </p>
+          </div>
           <button
             type="button"
             onClick={() =>
@@ -75,7 +82,7 @@ export function FaqProcessCmsPanel({ onNotify }: FaqProcessCmsPanelProps) {
                 },
               ])
             }
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border-subtle px-3 text-xs font-medium text-text-primary hover:border-brand-primary"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-base px-3 text-xs font-medium text-text-primary hover:border-brand-primary"
           >
             <Plus size={13} strokeWidth={1.75} />
             <span>Tambah FAQ</span>
@@ -88,107 +95,125 @@ export function FaqProcessCmsPanel({ onNotify }: FaqProcessCmsPanelProps) {
               key={item.id}
               className="rounded-xl border border-border-subtle bg-surface-muted/40 p-4"
             >
-              <div className="flex items-center justify-between gap-3">
-                <input
-                  type="text"
-                  value={item.question}
-                  onChange={(e) =>
-                    setFaqDraft((prev) =>
-                      prev.map((f, i) => (i === idx ? { ...f, question: e.target.value } : f))
-                    )
-                  }
-                  className="h-9 flex-1 rounded-lg border border-border-subtle bg-surface-base px-3 text-xs font-medium text-text-primary"
-                />
+              <div className="flex items-end justify-between gap-3">
+                <div className="flex-1">
+                  <label className="block text-[11px] font-medium text-text-secondary">
+                    Pertanyaan #{idx + 1}
+                  </label>
+                  <input
+                    type="text"
+                    value={item.question}
+                    onChange={(e) =>
+                      setFaqDraft((prev) =>
+                        prev.map((f, i) => (i === idx ? { ...f, question: e.target.value } : f))
+                      )
+                    }
+                    className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-surface-base px-3 text-xs font-medium text-text-primary focus:border-brand-primary focus:outline-none"
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={() => setFaqDraft((prev) => prev.filter((_, i) => i !== idx))}
                   aria-label="Hapus FAQ"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-surface-base text-text-secondary hover:border-red-200 hover:text-red-700"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-surface-base text-text-secondary hover:border-red-200 hover:bg-red-50 hover:text-red-700"
                 >
                   <Trash2 size={14} strokeWidth={1.5} />
                 </button>
               </div>
-              <textarea
-                rows={2}
-                value={item.answer}
-                onChange={(e) =>
-                  setFaqDraft((prev) =>
-                    prev.map((f, i) => (i === idx ? { ...f, answer: e.target.value } : f))
-                  )
-                }
-                className="mt-2.5 w-full rounded-lg border border-border-subtle bg-surface-base p-2.5 text-xs leading-[1.5] text-text-secondary"
-              />
+              <div className="mt-3">
+                <label className="block text-[11px] font-medium text-text-secondary">Jawaban</label>
+                <textarea
+                  rows={2}
+                  value={item.answer}
+                  onChange={(e) =>
+                    setFaqDraft((prev) =>
+                      prev.map((f, i) => (i === idx ? { ...f, answer: e.target.value } : f))
+                    )
+                  }
+                  className="mt-1 w-full rounded-lg border border-border-subtle bg-surface-base p-2.5 text-xs leading-[1.5] text-text-secondary focus:border-brand-primary focus:outline-none"
+                />
+              </div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Process Steps Section */}
-      <div className="mt-8 border-t border-border-subtle pt-6">
-        <h3 className="text-sm font-semibold text-text-primary">5 Tahap Alur Kerja (Bento 3+2)</h3>
-        <div className="mt-4 space-y-3">
+      {/* Section 2: Process Steps */}
+      <section className="p-5 sm:p-6">
+        <h3 className="text-sm font-semibold text-text-primary">5 Tahap Alur Kerja</h3>
+        <p className="mt-0.5 text-xs text-text-secondary">
+          Setiap tahap tampil pada bento grid 3+2 di section Alur Kerja.
+        </p>
+
+        <div className="mt-4 space-y-4">
           {processDraft.map((step, idx) => (
             <div
               key={step.number}
               className="rounded-xl border border-border-subtle bg-surface-muted/40 p-4"
             >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-                <input
-                  type="text"
-                  value={step.title}
-                  onChange={(e) =>
-                    setProcessDraft((prev) =>
-                      prev.map((p, i) => (i === idx ? { ...p, title: e.target.value } : p))
-                    )
-                  }
-                  className="h-9 rounded-lg border border-border-subtle bg-surface-base px-3 text-xs font-medium text-text-primary sm:col-span-4"
-                />
-                <input
-                  type="text"
-                  value={step.duration}
-                  onChange={(e) =>
-                    setProcessDraft((prev) =>
-                      prev.map((p, i) => (i === idx ? { ...p, duration: e.target.value } : p))
-                    )
-                  }
-                  className="h-9 rounded-lg border border-border-subtle bg-surface-base px-3 font-mono text-xs text-text-primary sm:col-span-3"
-                />
-                <input
-                  type="text"
-                  value={step.tags.join(', ')}
-                  onChange={(e) =>
-                    setProcessDraft((prev) =>
-                      prev.map((p, i) =>
-                        i === idx
-                          ? {
-                              ...p,
-                              tags: e.target.value
-                                .split(',')
-                                .map((t) => t.trim())
-                                .filter(Boolean),
-                            }
-                          : p
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-12">
+                <div className="sm:col-span-6">
+                  <label className="block text-[11px] font-medium text-text-secondary">
+                    Judul Tahap {step.number}
+                  </label>
+                  <input
+                    type="text"
+                    value={step.title}
+                    onChange={(e) =>
+                      setProcessDraft((prev) =>
+                        prev.map((p, i) => (i === idx ? { ...p, title: e.target.value } : p))
                       )
-                    )
-                  }
-                  placeholder="Tag dipisah koma"
-                  className="h-9 rounded-lg border border-border-subtle bg-surface-base px-3 text-xs text-text-secondary sm:col-span-5"
-                />
-                <textarea
-                  rows={2}
-                  value={step.description}
-                  onChange={(e) =>
-                    setProcessDraft((prev) =>
-                      prev.map((p, i) => (i === idx ? { ...p, description: e.target.value } : p))
-                    )
-                  }
-                  className="rounded-lg border border-border-subtle bg-surface-base p-2.5 text-xs leading-[1.5] text-text-secondary sm:col-span-12"
-                />
+                    }
+                    className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-surface-base px-3 text-xs font-medium text-text-primary focus:border-brand-primary focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-6">
+                  <label className="block text-[11px] font-medium text-text-secondary">
+                    Estimasi Durasi
+                  </label>
+                  <input
+                    type="text"
+                    value={step.duration}
+                    onChange={(e) =>
+                      setProcessDraft((prev) =>
+                        prev.map((p, i) => (i === idx ? { ...p, duration: e.target.value } : p))
+                      )
+                    }
+                    className="mt-1 h-9 w-full rounded-lg border border-border-subtle bg-surface-base px-3 font-mono text-xs text-text-primary focus:border-brand-primary focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-12">
+                  <label className="block text-[11px] font-medium text-text-secondary">
+                    Deskripsi Tahap
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={step.description}
+                    onChange={(e) =>
+                      setProcessDraft((prev) =>
+                        prev.map((p, i) => (i === idx ? { ...p, description: e.target.value } : p))
+                      )
+                    }
+                    className="mt-1 w-full rounded-lg border border-border-subtle bg-surface-base p-2.5 text-xs leading-[1.5] text-text-secondary focus:border-brand-primary focus:outline-none"
+                  />
+                </div>
+                <div className="sm:col-span-12">
+                  <TagChipInput
+                    label="Tag Deliverable"
+                    values={step.tags}
+                    placeholder="Contoh: Wireframing"
+                    onChange={(next) =>
+                      setProcessDraft((prev) =>
+                        prev.map((p, i) => (i === idx ? { ...p, tags: next } : p))
+                      )
+                    }
+                  />
+                </div>
               </div>
             </div>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
